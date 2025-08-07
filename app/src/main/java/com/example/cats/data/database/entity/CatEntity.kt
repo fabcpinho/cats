@@ -11,7 +11,7 @@ data class CatEntity(
     val url: String,
     val width: Int,
     val height: Int,
-    val cachedAt: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis()
 )
 
 fun CatModel.toEntity(): CatEntity {

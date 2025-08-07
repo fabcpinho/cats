@@ -24,8 +24,8 @@ class CatEntityTest {
         assertEquals("https://example.com/cat.jpg", catEntity.url)
         assertEquals(800, catEntity.width)
         assertEquals(600, catEntity.height)
-        assertTrue(catEntity.cachedAt >= beforeTime)
-        assertTrue(catEntity.cachedAt <= afterTime)
+        assertTrue(catEntity.timestamp >= beforeTime)
+        assertTrue(catEntity.timestamp <= afterTime)
     }
 
     @Test
@@ -37,10 +37,10 @@ class CatEntityTest {
             url = "https://example.com/cat.jpg",
             width = 800,
             height = 600,
-            cachedAt = specificTime
+            timestamp = specificTime
         )
 
-        assertEquals(specificTime, catEntity.cachedAt)
+        assertEquals(specificTime, catEntity.timestamp)
     }
 
     @Test
@@ -58,7 +58,7 @@ class CatEntityTest {
         assertEquals(catModel.url, catEntity.url)
         assertEquals(catModel.width, catEntity.width)
         assertEquals(catModel.height, catEntity.height)
-        assertTrue(catEntity.cachedAt > 0)
+        assertTrue(catEntity.timestamp > 0)
     }
 
     @Test
@@ -68,7 +68,7 @@ class CatEntityTest {
             url = "https://example.com/entity.jpg",
             width = 1200,
             height = 900,
-            cachedAt = 1234567890L
+            timestamp = 1234567890L
         )
 
         val catModel = catEntity.toModel()

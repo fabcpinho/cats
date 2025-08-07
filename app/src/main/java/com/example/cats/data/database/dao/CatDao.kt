@@ -10,21 +10,21 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface CatDao {
 
-    @Query("SELECT * FROM cats ORDER BY cachedAt DESC")
+    @Query("SELECT * FROM cats ORDER BY timestamp ASC")
     fun getAllCats(): Flow<List<CatEntity>>
 
     @Query("SELECT * FROM cats WHERE id = :catId")
     suspend fun getCatById(catId: String): CatEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCats(cats: List<CatEntity>)
-
-    @Query("DELETE FROM cats")
-    suspend fun deleteAllCats()
 
     @Query("SELECT COUNT(*) FROM cats")
     suspend fun getCatsCount(): Int
 
-    @Query("DELETE FROM cats WHERE cachedAt < :timestamp")
+    @Query("DELETE FROM cats")
+    suspend fun deleteAllCats()
+
+    @Query("DELETE FROM cats WHERE timestamp < :timestamp")
     suspend fun deleteOldCats(timestamp: Long)
 }

@@ -8,10 +8,9 @@ class GetCatsUseCase(
     private val repository: CatsRepository
 ) {
     operator fun invoke(
-        limit: Int = 20,
         page: Int = 0,
         forceRefresh: Boolean = false
     ): Flow<Result<List<CatModel>>> {
-        return repository.getCats(limit, page, forceRefresh)
+        return repository.getCats(page, forceRefresh)
     }
 }

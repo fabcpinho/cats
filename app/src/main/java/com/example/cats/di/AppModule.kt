@@ -1,6 +1,5 @@
 package com.example.cats.di
 
-import androidx.room.Room
 import com.example.cats.data.api.CatRetrofitClient
 import com.example.cats.data.database.AppDatabase
 import com.example.cats.data.datasource.local.CatsLocalDataSource
@@ -13,11 +12,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
-    single {
-        Room.databaseBuilder(
-            androidContext(), AppDatabase::class.java, "cats_database"
-        ).build()
-    }
+    single { AppDatabase.getDatabase(androidContext()) }
 
     single { get<AppDatabase>().catDao() }
 
@@ -30,5 +25,5 @@ val appModule = module {
 
     single { GetCatsUseCase(get()) }
 
-    viewModel { CatsViewModel(get()) }
+    viewModel { CatsViewModel(get(), get()) }
 }
