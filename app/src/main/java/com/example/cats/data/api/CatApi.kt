@@ -20,6 +20,7 @@ interface CatApi {
         @Query("mime_types") mimeTypes: String = DEFAULT_MIME_TYPE,
         @Query("format") format: String = DEFAULT_FORMAT,
         @Query("order") order: String = DEFAULT_ORDER,
-        @Query("has_breeds") hasBreeds: Boolean = true
+        @Query("has_breeds") hasBreeds: Boolean = true,
+        @Query("include_breeds") includeBreeds: Boolean = true
     ): List<CatModel>
 }

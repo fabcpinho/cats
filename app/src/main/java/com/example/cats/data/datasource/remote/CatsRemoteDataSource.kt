@@ -20,7 +20,8 @@ class CatsRemoteDataSource(
             mimeTypes = CatsConfig.DEFAULT_MIME_TYPE,
             format = CatsConfig.DEFAULT_FORMAT,
             order = CatsConfig.DEFAULT_ORDER,
-            hasBreeds = hasBreeds
+            hasBreeds = hasBreeds,
+            includeBreeds = true
         )
     }
 }

@@ -2,6 +2,7 @@ package com.example.cats.data.database.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.example.cats.data.model.BreedModel
 import com.example.cats.data.model.CatModel
 
 @Entity(tableName = "cats")
@@ -11,6 +12,7 @@ data class CatEntity(
     val url: String,
     val width: Int,
     val height: Int,
+    val breeds: List<BreedModel> = emptyList(),
     val timestamp: Long = System.currentTimeMillis()
 )
 
@@ -19,7 +21,8 @@ fun CatModel.toEntity(): CatEntity {
         id = id,
         url = url,
         width = width,
-        height = height
+        height = height,
+        breeds = breeds
     )
 }
 
@@ -28,6 +31,7 @@ fun CatEntity.toModel(): CatModel {
         id = id,
         url = url,
         width = width,
-        height = height
+        height = height,
+        breeds = breeds
     )
 }
