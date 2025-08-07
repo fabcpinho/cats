@@ -20,11 +20,18 @@ data class BreedModel(
     val description: String? = null,
     val origin: String? = null,
     val life_span: String? = null,
-    val wikipedia_url: String? = null
+    val wikipedia_url: String? = null,
+    val weight: WeightModel? = null
 )
 
 @Serializable
 data class CategoryModel(
     val id: Int,
     val name: String
+)
+
+@Serializable
+data class WeightModel(
+    val imperial: String? = null,
+    val metric: String? = null
 )

@@ -42,27 +42,16 @@ class CatsRepository(
                 return@flow
             }
 
-            val response = remoteDataSource.searchCats(DEFAULT_LIMIT, page)
+            val freshCats = remoteDataSource.searchCats(DEFAULT_LIMIT, page)
 
-            if (response.isSuccessful) {
-                val freshCats = response.body() ?: emptyList()
-                if (freshCats.isNotEmpty()) {
-                    // Cache new cats (duplicates will be ignored)
-                    localDataSource.cacheCats(freshCats)
-                }
-
-                // Emit all cached data (including new ones)
-                val allCats = localDataSource.getAllCats().first()
-                emit(Result.success(allCats))
-            } else {
-                // On API failure, try to return what we have locally
-                val existingData = localDataSource.getAllCats().first()
-                if (existingData.isNotEmpty()) {
-                    emit(Result.success(existingData))
-                } else {
-                    emit(Result.failure(Exception("Network error: ${response.code()}")))
-                }
+            if (freshCats.isNotEmpty()) {
+                // Cache new cats (duplicates will be ignored)
+                localDataSource.cacheCats(freshCats)
             }
+
+            // Emit all cached data (including new ones)
+            val allCats = localDataSource.getAllCats().first()
+            emit(Result.success(allCats))
         } catch (e: Exception) {
             // On exception, try to return what we have locally
             try {
