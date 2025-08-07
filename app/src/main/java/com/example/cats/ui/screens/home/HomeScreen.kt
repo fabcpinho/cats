@@ -56,7 +56,7 @@ private fun HandleEffects(
     viewModel.effect.launchEffect {
         when (it) {
             is HomeScreenEffect.ToCatDetails -> {
-                val breed = it.catModel.breeds?.firstOrNull()
+                val breed = it.catModel.breeds.firstOrNull()
                 onNavigateToCatDetails(
                     it.catModel.id,
                     it.catModel.url,

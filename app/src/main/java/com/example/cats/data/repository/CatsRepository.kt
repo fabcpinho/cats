@@ -17,50 +17,34 @@ class CatsRepository(
         forceRefresh: Boolean = false
     ): Flow<Result<List<CatModel>>> = flow {
         try {
-            // If force refresh, clear all cache first
             if (forceRefresh) {
                 localDataSource.clearCache()
             }
 
-            // Always emit what we have locally first
             val localCats = localDataSource.getAllCats().first()
             val localCount = localCats.size
 
-            if (localCats.isNotEmpty() && !forceRefresh) {
-                emit(Result.success(localCats))
-            }
-
-            // Check if we need to fetch more data
-            // If we have enough data for the requested page, skip remote fetch
             val needsRemoteFetch = shouldFetchFromRemote(page, localCount, forceRefresh)
 
             if (!needsRemoteFetch) {
-                // If we haven't emitted yet (empty cache), emit what we have
-                if (localCats.isEmpty() || forceRefresh) {
-                    emit(Result.success(localCats))
-                }
+                emit(Result.success(localCats))
                 return@flow
             }
 
             val freshCats = remoteDataSource.searchCats(DEFAULT_LIMIT, page)
 
             if (freshCats.isNotEmpty()) {
-                // Cache new cats (duplicates will be ignored)
                 localDataSource.cacheCats(freshCats)
             }
 
-            // Emit all cached data (including new ones)
-            val allCats = localDataSource.getAllCats().first()
-            emit(Result.success(allCats))
+            val finalCats = localDataSource.getAllCats().first()
+            emit(Result.success(finalCats))
+            
         } catch (e: Exception) {
-            // On exception, try to return what we have locally
+
             try {
                 val existingData = localDataSource.getAllCats().first()
-                if (existingData.isNotEmpty()) {
-                    emit(Result.success(existingData))
-                } else {
-                    emit(Result.failure(e))
-                }
+                emit(Result.success(existingData))
             } catch (cacheError: Exception) {
                 emit(Result.failure(e))
             }
@@ -77,7 +61,9 @@ class CatsRepository(
         if (forceRefresh) return true
 
         val requiredItems = (page + 1) * DEFAULT_LIMIT
-        return localCount < requiredItems
+        val shouldFetch = localCount < requiredItems
+
+        return shouldFetch
     }
 
     suspend fun getCatById(catId: String): CatModel? {

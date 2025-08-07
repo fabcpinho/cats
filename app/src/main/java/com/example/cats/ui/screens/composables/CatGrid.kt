@@ -129,7 +129,6 @@ fun CatGrid(
                     )
                 }
 
-                // Loading more indicator at the bottom
                 if (cats.isNotEmpty()) {
                     item(span = { GridItemSpan(3) }) {
                         Box(
@@ -142,26 +141,42 @@ fun CatGrid(
                                 isLoadingMore -> {
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         CircularProgressIndicator(
-                                            modifier = Modifier.size(32.dp),
-                                            strokeWidth = 3.dp
+                                            modifier = Modifier.size(36.dp),
+                                            strokeWidth = 4.dp,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
                                             text = "Loading more cats...",
-                                            style = MaterialTheme.typography.bodyMedium,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = "Reached last item • Fetching new data",
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
 
                                 !hasMoreData -> {
-                                    Text(
-                                        text = "You've seen all the cats! 🐱",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = "You've seen all the cats!",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = "No more items to load",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -181,23 +196,37 @@ fun CatGrid(
         }
     }
 
-    // Detect when user is near bottom to load more cats
-    LaunchedEffect(gridState, searchQuery, hasMoreData) {
+    LaunchedEffect(gridState, hasMoreData, searchQuery, isLoading, isLoadingMore) {
         snapshotFlow {
             val layoutInfo = gridState.layoutInfo
-            val totalItemsNumber = layoutInfo.totalItemsCount
-            val lastVisibleItemIndex = (layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) + 1
+            val visibleItemsInfo = layoutInfo.visibleItemsInfo
 
-            // Trigger when 3 items from bottom and we have at least 15 items to ensure initial load is complete
-            lastVisibleItemIndex > (totalItemsNumber - 3) &&
-                    totalItemsNumber >= 15 &&
-                    searchQuery.isBlank() &&
-                    hasMoreData
+            if (visibleItemsInfo.isEmpty()) {
+                Triple(0, 0, 0)
+            } else {
+                val firstVisibleItem = visibleItemsInfo.first().index
+                val visibleItemCount = visibleItemsInfo.size
+                val totalItemCount = layoutInfo.totalItemsCount
+
+                Triple(firstVisibleItem, visibleItemCount, totalItemCount)
+            }
         }
             .distinctUntilChanged()
-            .collect { shouldLoadMore ->
-                if (shouldLoadMore && !isLoading && !isLoadingMore) {
-                    onLoadMore()
+            .collect { (firstVisibleItem, visibleItemCount, totalItemCount) ->
+                if (totalItemCount > 0) {
+                    val lastVisibleItemPlusOne = firstVisibleItem + visibleItemCount
+                    val endOfCatsIndexPlusOne = cats.size
+                    val isAtEndOfCats = lastVisibleItemPlusOne >= endOfCatsIndexPlusOne
+
+                    if (isAtEndOfCats &&
+                        !isLoading &&
+                        !isLoadingMore &&
+                        hasMoreData &&
+                        searchQuery.isBlank() &&
+                        cats.isNotEmpty()
+                    ) {
+                        onLoadMore()
+                    }
                 }
             }
     }

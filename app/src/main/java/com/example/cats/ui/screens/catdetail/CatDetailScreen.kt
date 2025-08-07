@@ -60,7 +60,6 @@ fun CatDetailScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Cat Image
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(viewModel.imageUrl)
@@ -74,7 +73,6 @@ fun CatDetailScreen(
                 contentScale = ContentScale.Crop
             )
 
-            // Breed Details
             if (viewModel.breedDescription.isNotEmpty()) {
                 DetailCard(
                     title = "Description",
