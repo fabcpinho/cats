@@ -1,5 +1,6 @@
 package com.example.cats.ui.screens.composables
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,18 +42,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.cats.R
 import com.example.cats.data.model.CatModel
 import com.example.cats.data.repository.CatsRepository
 import com.example.cats.utils.SubIdProvider
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import retrofit2.HttpException
 
 @Composable
 fun CatGrid(
@@ -69,6 +74,7 @@ fun CatGrid(
 ) {
     val gridState = rememberLazyGridState()
     val keyboardController = LocalSoftwareKeyboardController.current
+    val context = LocalContext.current
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -77,14 +83,14 @@ fun CatGrid(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChanged,
-                label = { Text("Search by breed name...") },
+                label = { Text(stringResource(id = R.string.search_hint_breed)) },
                 leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = "Search")
+                    Icon(Icons.Default.Search, contentDescription = stringResource(id = R.string.search_cd_search))
                 },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchQueryChanged("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear")
+                            Icon(Icons.Default.Clear, contentDescription = stringResource(id = R.string.search_cd_clear))
                         }
                     }
                 },
@@ -97,16 +103,13 @@ fun CatGrid(
                 keyboardActions = KeyboardActions(
                     onDone = {
                         keyboardController?.hide()
-                    }
-                ),
-                singleLine = true
-            )
+                    }),
+                singleLine = true)
         }
 
         if (isLoading && cats.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -114,7 +117,7 @@ fun CatGrid(
                 ) {
                     CircularProgressIndicator()
                     Text(
-                        text = "Loading cats...",
+                        text = stringResource(id = R.string.loading_cats),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -131,9 +134,7 @@ fun CatGrid(
             ) {
                 items(cats, key = { it.id }) { cat ->
                     CatGridItem(
-                        cat = cat,
-                        onCatClicked = { onCatClicked(cat) }
-                    )
+                        cat = cat, onCatClicked = { onCatClicked(cat) })
                 }
 
                 if (cats.isNotEmpty()) {
@@ -156,12 +157,12 @@ fun CatGrid(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
-                                            text = "Loading more cats...",
+                                            text = stringResource(id = R.string.loading_more_cats),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
-                                            text = "Reached last item • Fetching new data",
+                                            text = stringResource(id = R.string.reached_last_item),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -174,12 +175,12 @@ fun CatGrid(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Text(
-                                            text = "You've seen all the cats!",
+                                            text = stringResource(id = R.string.cats_no_more_items_title),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Text(
-                                            text = "No more items to load",
+                                            text = stringResource(id = R.string.cats_no_more_items_subtitle),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -217,21 +218,13 @@ fun CatGrid(
 
                 Triple(firstVisibleItem, visibleItemCount, totalItemCount)
             }
-        }
-            .distinctUntilChanged()
-            .collect { (firstVisibleItem, visibleItemCount, totalItemCount) ->
+        }.distinctUntilChanged().collect { (firstVisibleItem, visibleItemCount, totalItemCount) ->
                 if (totalItemCount > 0) {
                     val lastVisibleItemPlusOne = firstVisibleItem + visibleItemCount
                     val endOfCatsIndexPlusOne = cats.size
                     val isAtEndOfCats = lastVisibleItemPlusOne >= endOfCatsIndexPlusOne
 
-                    if (isAtEndOfCats &&
-                        !isLoading &&
-                        !isLoadingMore &&
-                        hasMoreData &&
-                        searchQuery.isBlank() &&
-                        cats.isNotEmpty()
-                    ) {
+                    if (isAtEndOfCats && !isLoading && !isLoadingMore && hasMoreData && searchQuery.isBlank() && cats.isNotEmpty()) {
                         onLoadMore()
                     }
                 }
@@ -241,14 +234,13 @@ fun CatGrid(
 
 @Composable
 fun CatGridItem(
-    cat: CatModel,
-    onCatClicked: () -> Unit,
-    modifier: Modifier = Modifier
+    cat: CatModel, onCatClicked: () -> Unit, modifier: Modifier = Modifier
 ) {
     val repository = koinInject<CatsRepository>()
     val subIdProvider = SubIdProvider
     val scope = rememberCoroutineScope()
     val favoriteIdState = remember(cat.id) { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
 
     LaunchedEffect(cat.id) {
         runCatching {
@@ -277,7 +269,7 @@ fun CatGridItem(
             ) {
                 AsyncImage(
                     model = cat.url,
-                    contentDescription = "Cat image",
+                    contentDescription = stringResource(id = R.string.cd_cat_image),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(100.dp),
@@ -290,29 +282,32 @@ fun CatGridItem(
                             runCatching {
                                 val current = favoriteIdState.value
                                 if (current == null) {
-                                    val newId = repository.addFavorite(cat.id, subIdProvider.getSubId())
+                                    val newId =
+                                        repository.addFavorite(cat.id, subIdProvider.getSubId())
                                     favoriteIdState.value = newId
                                 } else {
                                     repository.removeFavorite(current)
                                     favoriteIdState.value = null
                                 }
+                            }.onFailure { err ->
+                                if (err is HttpException && err.code() == 429) {
+                                    Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
+                                }
                             }
                         }
-                    },
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
+                    }, modifier = Modifier.align(Alignment.TopEnd)
                 ) {
                     val isFav = favoriteIdState.value != null
                     Icon(
                         imageVector = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = if (isFav) "Remove from favourites" else "Add to favourites",
+                        contentDescription = if (isFav) stringResource(id = R.string.cd_fav_remove) else stringResource(id = R.string.cd_fav_add),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
             Text(
-                text = cat.breeds.firstOrNull()?.name ?: "Unknown breed",
+                text = cat.breeds.firstOrNull()?.name ?: stringResource(id = R.string.unknown_breed),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier

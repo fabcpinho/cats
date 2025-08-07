@@ -9,13 +9,10 @@ sealed class Graphs {
 
 sealed class Screens {
     @Serializable
-    object Home
+    object Favorites
 
     @Serializable
     object CatsList
-
-    @Serializable
-    object Favorites
 
     @Serializable
     data class CatDetails(

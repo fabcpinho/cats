@@ -1,10 +1,6 @@
 package com.example.cats.ui.screens.home
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -24,26 +20,18 @@ fun HomeScreen(
     val hasMoreData by viewModel.viewData.hasMoreData.collectAsStateWithLifecycle()
     val searchQuery by viewModel.viewData.searchQuery.collectAsStateWithLifecycle()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Cats App") }
-            )
-        }
-    ) { paddingValues ->
-        CatGrid(
-            cats = cats,
-            isLoading = isLoading,
-            isLoadingMore = isLoadingMore,
-            hasMoreData = hasMoreData,
-            searchQuery = searchQuery,
-            showSearchBar = true,
-            onSearchQueryChanged = { query -> viewModel.onSearchQueryChanged(query) },
-            onCatClicked = { cat -> viewModel.onCatClicked(cat) },
-            onLoadMore = { viewModel.loadNextPage() },
-            modifier = Modifier.padding(paddingValues)
-        )
-    }
+    CatGrid(
+        cats = cats,
+        isLoading = isLoading,
+        isLoadingMore = isLoadingMore,
+        hasMoreData = hasMoreData,
+        searchQuery = searchQuery,
+        showSearchBar = true,
+        onSearchQueryChanged = { query -> viewModel.onSearchQueryChanged(query) },
+        onCatClicked = { cat -> viewModel.onCatClicked(cat) },
+        onLoadMore = { viewModel.loadNextPage() },
+        modifier = Modifier
+    )
 
     HandleEffects(viewModel, onNavigateToCatDetails)
 }

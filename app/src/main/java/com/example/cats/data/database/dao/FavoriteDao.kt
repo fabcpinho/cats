@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.cats.data.database.entity.FavoriteEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FavoriteDao {
@@ -16,6 +17,9 @@ interface FavoriteDao {
 
     @Query("SELECT id FROM favorites WHERE imageId = :imageId LIMIT 1")
     suspend fun getFavoriteIdForImage(imageId: String): Int?
+
+    @Query("SELECT * FROM favorites")
+    fun getAllFavorites(): Flow<List<FavoriteEntity>>
 }
 
 

@@ -46,4 +46,8 @@ class CatsLocalDataSource(
     suspend fun getFavoriteIdForImage(imageId: String): Int? {
         return favoriteDao.getFavoriteIdForImage(imageId)
     }
+
+    fun observeAllFavoriteImageIds(): Flow<List<String>> {
+        return favoriteDao.getAllFavorites().map { list -> list.map { it.imageId } }
+    }
 }

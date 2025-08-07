@@ -117,4 +117,11 @@ class CatsRepository(
             // Ignore rate limit; UI should continue without fatal error
         }
     }
+
+    fun observeFavoriteCats(): Flow<List<CatModel>> = flow {
+        localDataSource.observeAllFavoriteImageIds().collect { imageIds ->
+            val allCats = localDataSource.getAllCats().first()
+            emit(allCats.filter { it.id in imageIds })
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package com.example.cats.ui.screens.catdetail
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
@@ -21,25 +21,22 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.cats.data.repository.CatsRepository
-import com.example.cats.utils.SubIdProvider
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
+import com.example.cats.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,65 +44,37 @@ fun CatDetailScreen(
     viewModel: CatDetailViewModel,
     navController: NavController
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(viewModel.breedName) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    val repository = koinInject<CatsRepository>()
-                    val subIdProvider = SubIdProvider
-                    val scope = androidx.compose.runtime.rememberCoroutineScope()
-                    val isFav = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-                    androidx.compose.runtime.LaunchedEffect(viewModel.id) {
-                        runCatching {
-                            repository.syncFavorites(subIdProvider.getSubId())
-                            isFav.value = repository.getFavoriteIdForImage(viewModel.id) != null
-                        }
-                    }
-                    IconButton(onClick = {
-                        scope.launch {
-                            runCatching {
-                                if (!isFav.value) {
-                                    repository.addFavorite(viewModel.id, subIdProvider.getSubId())
-                                    isFav.value = true
-                                } else {
-                                    repository.getFavoriteIdForImage(viewModel.id)?.let { fid ->
-                                        repository.removeFavorite(fid)
-                                        isFav.value = false
-                                    }
-                                }
-                            }.onFailure { /* ignore network/rate limit errors */ }
-                        }
-                    }) {
-                        Icon(
-                            imageVector = if (isFav.value) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = if (isFav.value) "Remove from favourites" else "Add to favourites",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            )
+    val showRateLimit = viewModel.viewData.showRateLimitMessage.collectAsStateWithLifecycle().value
+    val context = LocalContext.current
+    LaunchedEffect(showRateLimit) {
+        if (showRateLimit) {
+            Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
+            viewModel.viewData.presentShowRateLimitMessage(false)
         }
-    ) { paddingValues ->
+    }
+    val state = viewModel.viewData
+    val imageUrl = state.imageUrl.collectAsStateWithLifecycle().value
+    val breedName = state.breedName.collectAsStateWithLifecycle().value
+    val breedDescription = state.breedDescription.collectAsStateWithLifecycle().value
+    val temperament = state.temperament.collectAsStateWithLifecycle().value
+    val origin = state.origin.collectAsStateWithLifecycle().value
+    val lifeSpan = state.lifeSpan.collectAsStateWithLifecycle().value
+    val weight = state.weight.collectAsStateWithLifecycle().value
+
+    Column {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(viewModel.imageUrl)
+                    .data(imageUrl)
                     .crossfade(true)
                     .build(),
-                contentDescription = "${viewModel.breedName} cat",
+                contentDescription = stringResource(id = R.string.cd_breed_image, breedName),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(300.dp)
@@ -113,17 +82,17 @@ fun CatDetailScreen(
                 contentScale = ContentScale.Crop
             )
 
-            if (viewModel.breedDescription.isNotEmpty()) {
+            if (breedDescription.isNotEmpty()) {
                 DetailCard(
-                    title = "Description",
-                    content = viewModel.breedDescription
+                    title = stringResource(id = R.string.details_description),
+                    content = breedDescription
                 )
             }
 
-            if (viewModel.temperament.isNotEmpty()) {
+            if (temperament.isNotEmpty()) {
                 DetailCard(
-                    title = "Temperament",
-                    content = viewModel.temperament
+                    title = stringResource(id = R.string.details_temperament),
+                    content = temperament
                 )
             }
 
@@ -131,7 +100,7 @@ fun CatDetailScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (viewModel.origin.isNotEmpty()) {
+                if (origin.isNotEmpty()) {
                     Card(
                         modifier = Modifier.weight(1f),
                         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -141,13 +110,13 @@ fun CatDetailScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "Origin",
+                                text = stringResource(id = R.string.details_origin),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = viewModel.origin,
+                                text = origin,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
                             )
@@ -155,7 +124,7 @@ fun CatDetailScreen(
                     }
                 }
 
-                if (viewModel.lifeSpan.isNotEmpty()) {
+                if (lifeSpan.isNotEmpty()) {
                     Card(
                         modifier = Modifier.weight(1f),
                         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -165,13 +134,13 @@ fun CatDetailScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "Life Span",
+                                text = stringResource(id = R.string.details_life_span),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${viewModel.lifeSpan} years",
+                                text = stringResource(id = R.string.years_value, lifeSpan),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
                             )
@@ -180,7 +149,7 @@ fun CatDetailScreen(
                 }
             }
 
-            if (viewModel.weight.isNotEmpty()) {
+            if (weight.isNotEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -190,13 +159,13 @@ fun CatDetailScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Weight",
+                            text = stringResource(id = R.string.details_weight),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "${viewModel.weight} kg",
+                            text = stringResource(id = R.string.weight_value, weight),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
@@ -204,6 +173,20 @@ fun CatDetailScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun DetailsFavoriteAction(viewModel: CatDetailViewModel) {
+    val isFav = viewModel.viewData.isFavorite.collectAsStateWithLifecycle().value
+    IconButton(onClick = {
+        viewModel.onToggleFavorite()
+    }) {
+        Icon(
+            imageVector = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            contentDescription = if (isFav) stringResource(id = R.string.cd_fav_remove) else stringResource(id = R.string.cd_fav_add),
+            tint = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
