@@ -84,7 +84,8 @@ fun CatDetailScreen(
                     }) {
                         Icon(
                             imageVector = if (isFav.value) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = if (isFav.value) "Remove from favourites" else "Add to favourites"
+                            contentDescription = if (isFav.value) "Remove from favourites" else "Add to favourites",
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }

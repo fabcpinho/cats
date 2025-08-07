@@ -305,7 +305,8 @@ fun CatGridItem(
                     val isFav = favoriteIdState.value != null
                     Icon(
                         imageVector = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = if (isFav) "Remove from favourites" else "Add to favourites"
+                        contentDescription = if (isFav) "Remove from favourites" else "Add to favourites",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
