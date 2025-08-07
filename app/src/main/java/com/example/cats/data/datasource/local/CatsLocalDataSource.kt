@@ -1,5 +1,7 @@
 package com.example.cats.data.datasource.local
 import com.example.cats.data.database.dao.CatDao
+import com.example.cats.data.database.dao.FavoriteDao
+import com.example.cats.data.database.entity.FavoriteEntity
 import com.example.cats.data.database.entity.toEntity
 import com.example.cats.data.database.entity.toModel
 import com.example.cats.data.model.CatModel
@@ -7,7 +9,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class CatsLocalDataSource(
-    private val catDao: CatDao
+    private val catDao: CatDao,
+    private val favoriteDao: FavoriteDao
 ) {
     fun getAllCats(): Flow<List<CatModel>> {
         return catDao.getAllCats().map { entities ->
@@ -30,5 +33,17 @@ class CatsLocalDataSource(
 
     suspend fun getCatsCount(): Int {
         return catDao.getCatsCount()
+    }
+
+    suspend fun upsertFavorite(favoriteId: Int, imageId: String, subId: String?) {
+        favoriteDao.upsertFavorite(FavoriteEntity(favoriteId, imageId, subId))
+    }
+
+    suspend fun deleteFavorite(favoriteId: Int) {
+        favoriteDao.deleteFavorite(favoriteId)
+    }
+
+    suspend fun getFavoriteIdForImage(imageId: String): Int? {
+        return favoriteDao.getFavoriteIdForImage(imageId)
     }
 }

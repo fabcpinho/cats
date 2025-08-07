@@ -7,17 +7,20 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.example.cats.data.database.converters.BreedConverters
 import com.example.cats.data.database.dao.CatDao
+import com.example.cats.data.database.dao.FavoriteDao
 import com.example.cats.data.database.entity.CatEntity
+import com.example.cats.data.database.entity.FavoriteEntity
 
 @Database(
-    entities = [CatEntity::class],
-    version = 5,
+    entities = [CatEntity::class, FavoriteEntity::class],
+    version = 6,
     exportSchema = false
 )
 @TypeConverters(BreedConverters::class)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun catDao(): CatDao
+    abstract fun favoriteDao(): FavoriteDao
 
     companion object {
         @Volatile

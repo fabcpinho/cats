@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,6 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.cats.data.repository.CatsRepository
+import com.example.cats.utils.SubIdProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,10 +57,34 @@ fun CatDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { }) {
+                    val repository = koinInject<CatsRepository>()
+                    val subIdProvider = SubIdProvider
+                    val scope = androidx.compose.runtime.rememberCoroutineScope()
+                    val isFav = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    androidx.compose.runtime.LaunchedEffect(viewModel.id) {
+                        runCatching {
+                            repository.syncFavorites(subIdProvider.getSubId())
+                            isFav.value = repository.getFavoriteIdForImage(viewModel.id) != null
+                        }
+                    }
+                    IconButton(onClick = {
+                        scope.launch {
+                            runCatching {
+                                if (!isFav.value) {
+                                    repository.addFavorite(viewModel.id, subIdProvider.getSubId())
+                                    isFav.value = true
+                                } else {
+                                    repository.getFavoriteIdForImage(viewModel.id)?.let { fid ->
+                                        repository.removeFavorite(fid)
+                                        isFav.value = false
+                                    }
+                                }
+                            }.onFailure { /* ignore network/rate limit errors */ }
+                        }
+                    }) {
                         Icon(
-                            imageVector = Icons.Outlined.FavoriteBorder,
-                            contentDescription = "Add to favourites"
+                            imageVector = if (isFav.value) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = if (isFav.value) "Remove from favourites" else "Add to favourites"
                         )
                     }
                 }

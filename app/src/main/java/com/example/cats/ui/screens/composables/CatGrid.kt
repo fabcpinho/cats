@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
@@ -32,6 +33,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +48,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.cats.data.model.CatModel
+import com.example.cats.data.repository.CatsRepository
+import com.example.cats.utils.SubIdProvider
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 @Composable
 fun CatGrid(
@@ -237,6 +245,22 @@ fun CatGridItem(
     onCatClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val repository = koinInject<CatsRepository>()
+    val subIdProvider = SubIdProvider
+    val scope = rememberCoroutineScope()
+    val favoriteIdState = remember(cat.id) { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(cat.id) {
+        runCatching {
+            val cached = repository.getFavoriteIdForImage(cat.id)
+            if (cached != null) {
+                favoriteIdState.value = cached
+            } else {
+                repository.syncFavorites(subIdProvider.getSubId())
+                favoriteIdState.value = repository.getFavoriteIdForImage(cat.id)
+            }
+        }
+    }
     Card(
         modifier = modifier
             .height(140.dp)
@@ -261,13 +285,27 @@ fun CatGridItem(
                 )
 
                 IconButton(
-                    onClick = { },
+                    onClick = {
+                        scope.launch {
+                            runCatching {
+                                val current = favoriteIdState.value
+                                if (current == null) {
+                                    val newId = repository.addFavorite(cat.id, subIdProvider.getSubId())
+                                    favoriteIdState.value = newId
+                                } else {
+                                    repository.removeFavorite(current)
+                                    favoriteIdState.value = null
+                                }
+                            }
+                        }
+                    },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                 ) {
+                    val isFav = favoriteIdState.value != null
                     Icon(
-                        imageVector = Icons.Outlined.FavoriteBorder,
-                        contentDescription = "Add to favourites"
+                        imageVector = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription = if (isFav) "Remove from favourites" else "Add to favourites"
                     )
                 }
             }

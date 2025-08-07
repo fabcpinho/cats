@@ -3,6 +3,8 @@ package com.example.cats.data.repository
 import com.example.cats.data.config.CatsConfig.DEFAULT_LIMIT
 import com.example.cats.data.datasource.local.CatsLocalDataSource
 import com.example.cats.data.datasource.remote.CatsRemoteDataSource
+import com.example.cats.data.datasource.remote.FavoritesRemoteDataSource
+import retrofit2.HttpException
 import com.example.cats.data.model.CatModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -10,7 +12,8 @@ import kotlinx.coroutines.flow.flow
 
 class CatsRepository(
     private val localDataSource: CatsLocalDataSource,
-    private val remoteDataSource: CatsRemoteDataSource
+    private val remoteDataSource: CatsRemoteDataSource,
+    private val favoritesRemoteDataSource: FavoritesRemoteDataSource
 ) {
     fun getCats(
         page: Int = 0,
@@ -72,5 +75,46 @@ class CatsRepository(
 
     suspend fun getCatsCount(): Int {
         return localDataSource.getCatsCount()
+    }
+
+    suspend fun addFavorite(imageId: String, subId: String?) : Int {
+        return try {
+            val resp = favoritesRemoteDataSource.addFavorite(imageId, subId)
+            localDataSource.upsertFavorite(resp.id, imageId, subId)
+            resp.id
+        } catch (e: HttpException) {
+            if (e.code() == 400) {
+                val list = favoritesRemoteDataSource.listFavorites(subId)
+                val existing = list.firstOrNull { it.image_id == imageId && (subId == null || it.sub_id == subId) }
+                if (existing != null) {
+                    localDataSource.upsertFavorite(existing.id, existing.image_id, existing.sub_id)
+                    existing.id
+                } else {
+                    throw e
+                }
+            } else {
+                throw e
+            }
+        }
+    }
+
+    suspend fun removeFavorite(favoriteId: Int) {
+        favoritesRemoteDataSource.deleteFavorite(favoriteId)
+        localDataSource.deleteFavorite(favoriteId)
+    }
+
+    suspend fun getFavoriteIdForImage(imageId: String): Int? {
+        return localDataSource.getFavoriteIdForImage(imageId)
+    }
+
+    suspend fun syncFavorites(subId: String?) {
+        try {
+            val list = favoritesRemoteDataSource.listFavorites(subId)
+            list.forEach { item ->
+                localDataSource.upsertFavorite(item.id, item.image_id, item.sub_id)
+            }
+        } catch (_: HttpException) {
+            // Ignore rate limit; UI should continue without fatal error
+        }
     }
 }
