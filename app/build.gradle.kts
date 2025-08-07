@@ -8,19 +8,23 @@ plugins {
 
 android {
     namespace = "com.example.cats"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.cats"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
         // Add Cat API configuration
-        buildConfigField("String", "CAT_API_KEY", "\"ylX4blBYT9FaoVd6OhvR\"")
+        buildConfigField(
+            "String",
+            "CAT_API_KEY",
+            "\"live_6I8gke5RmrlJBC84WawSjNMW3nE5hfCfa6Z0Vz0NzsuzrbrciWLgwqoNdyeBzyUQ\""
+        )
         buildConfigField("String", "CAT_API_BASE_URL", "\"https://api.thecatapi.com/v1/\"")
     }
 
