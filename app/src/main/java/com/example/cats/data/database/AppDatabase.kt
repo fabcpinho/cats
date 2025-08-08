@@ -33,10 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "cats_database"
                 )
-                    .fallbackToDestructiveMigration()
-                    .addCallback(object : Callback() {
-
-                    })
+                    .fallbackToDestructiveMigration(true)
                     .build()
                 INSTANCE = instance
                 instance
