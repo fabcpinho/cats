@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.cats.R
+import com.example.cats.navigation.Graphs
 import com.example.cats.navigation.Screens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +47,15 @@ fun AppScaffold(
             NavigationBar {
                 NavigationBarItem(
                     selected = currentRoute == Screens.CatsList.toString(),
-                    onClick = { navController.navigate(Screens.CatsList) },
+                    onClick = {
+                        navController.navigate(Screens.CatsList) {
+                            launchSingleTop = true
+                            restoreState = true
+                            popUpTo(Graphs.AppGraph) {
+                                saveState = true
+                            }
+                        }
+                    },
                     icon = {
                         Icon(
                             Icons.Filled.Home,
@@ -57,7 +66,15 @@ fun AppScaffold(
                 )
                 NavigationBarItem(
                     selected = currentRoute == Screens.Favorites.toString(),
-                    onClick = { navController.navigate(Screens.Favorites) },
+                    onClick = {
+                        navController.navigate(Screens.Favorites) {
+                            launchSingleTop = true
+                            restoreState = true
+                            popUpTo(Graphs.AppGraph) {
+                                saveState = true
+                            }
+                        }
+                    },
                     icon = {
                         Icon(
                             Icons.Filled.Favorite,

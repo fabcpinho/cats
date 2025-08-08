@@ -35,13 +35,6 @@ fun FavoritesScreen(
     val showRateLimit = viewData.showRateLimitMessage.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    LaunchedEffect(showRateLimit.value) {
-        if (showRateLimit.value) {
-            Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
-            viewModel.viewData.presentShowRateLimitMessage(false)
-        }
-    }
-
     Column(modifier = Modifier.fillMaxSize()) {
         Card(
             modifier = Modifier
@@ -77,5 +70,12 @@ fun FavoritesScreen(
             onCatClicked = onCatClicked,
             onLoadMore = {}
         )
+    }
+
+    LaunchedEffect(showRateLimit.value) {
+        if (showRateLimit.value) {
+            Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
+            viewModel.viewData.presentShowRateLimitMessage(false)
+        }
     }
 }

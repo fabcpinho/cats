@@ -22,10 +22,21 @@ class FavoritesViewDataImpl : FavoritesViewData {
     override val avgLifespanYears: MutableStateFlow<Int?> = MutableStateFlow(null)
     override val showRateLimitMessage = MutableStateFlow(false)
 
-    override fun presentShowLoading(value: Boolean) { showLoading.value = value }
-    override fun presentCats(value: List<CatModel>) { cats.value = value }
-    override fun presentAvgLifespan(value: Int?) { avgLifespanYears.value = value }
-    override fun presentShowRateLimitMessage(value: Boolean) { showRateLimitMessage.value = value }
+    override fun presentShowLoading(value: Boolean) {
+        showLoading.value = value
+    }
+
+    override fun presentCats(value: List<CatModel>) {
+        cats.value = value
+    }
+
+    override fun presentAvgLifespan(value: Int?) {
+        avgLifespanYears.value = value
+    }
+
+    override fun presentShowRateLimitMessage(value: Boolean) {
+        showRateLimitMessage.value = value
+    }
 }
 
 

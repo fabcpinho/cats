@@ -23,6 +23,7 @@ sealed class Screens {
         val temperament: String,
         val origin: String,
         val lifeSpan: String,
-        val weight: String
+        val weight: String,
+        val isFavorite: Boolean = false
     )
 }

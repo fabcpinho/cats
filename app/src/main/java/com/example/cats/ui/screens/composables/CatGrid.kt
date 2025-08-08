@@ -74,7 +74,6 @@ fun CatGrid(
 ) {
     val gridState = rememberLazyGridState()
     val keyboardController = LocalSoftwareKeyboardController.current
-    val context = LocalContext.current
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -85,26 +84,28 @@ fun CatGrid(
                 onValueChange = onSearchQueryChanged,
                 label = { Text(stringResource(id = R.string.search_hint_breed)) },
                 leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = stringResource(id = R.string.search_cd_search))
+                    Icon(
+                        Icons.Default.Search,
+                        contentDescription = stringResource(id = R.string.search_cd_search)
+                    )
                 },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchQueryChanged("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = stringResource(id = R.string.search_cd_clear))
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(id = R.string.search_cd_clear)
+                            )
                         }
                     }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                keyboardOptions = KeyboardOptions.Default.copy(
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        keyboardController?.hide()
-                    }),
-                singleLine = true)
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
+                singleLine = true
+            )
         }
 
         if (isLoading && cats.isEmpty()) {
@@ -219,16 +220,16 @@ fun CatGrid(
                 Triple(firstVisibleItem, visibleItemCount, totalItemCount)
             }
         }.distinctUntilChanged().collect { (firstVisibleItem, visibleItemCount, totalItemCount) ->
-                if (totalItemCount > 0) {
-                    val lastVisibleItemPlusOne = firstVisibleItem + visibleItemCount
-                    val endOfCatsIndexPlusOne = cats.size
-                    val isAtEndOfCats = lastVisibleItemPlusOne >= endOfCatsIndexPlusOne
+            if (totalItemCount > 0) {
+                val lastVisibleItemPlusOne = firstVisibleItem + visibleItemCount
+                val endOfCatsIndexPlusOne = cats.size
+                val isAtEndOfCats = lastVisibleItemPlusOne >= endOfCatsIndexPlusOne
 
-                    if (isAtEndOfCats && !isLoading && !isLoadingMore && hasMoreData && searchQuery.isBlank() && cats.isNotEmpty()) {
-                        onLoadMore()
-                    }
+                if (isAtEndOfCats && !isLoading && !isLoadingMore && hasMoreData && searchQuery.isBlank() && cats.isNotEmpty()) {
+                    onLoadMore()
                 }
             }
+        }
     }
 }
 
@@ -279,19 +280,39 @@ fun CatGridItem(
                 IconButton(
                     onClick = {
                         scope.launch {
-                            runCatching {
-                                val current = favoriteIdState.value
-                                if (current == null) {
+                            // optimistic UI: flip immediately
+                            val previous = favoriteIdState.value
+                            if (previous == null) {
+                                favoriteIdState.value = -1 // temporary sentinel
+                                runCatching {
                                     val newId =
                                         repository.addFavorite(cat.id, subIdProvider.getSubId())
                                     favoriteIdState.value = newId
-                                } else {
-                                    repository.removeFavorite(current)
+                                }.onFailure { err ->
+                                    // revert
                                     favoriteIdState.value = null
+                                    if (err is HttpException && err.code() == 429) {
+                                        Toast.makeText(
+                                            context,
+                                            R.string.toast_rate_limit,
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
                                 }
-                            }.onFailure { err ->
-                                if (err is HttpException && err.code() == 429) {
-                                    Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
+                            } else {
+                                favoriteIdState.value = null
+                                runCatching {
+                                    repository.removeFavorite(previous)
+                                }.onFailure { err ->
+                                    // revert
+                                    favoriteIdState.value = previous
+                                    if (err is HttpException && err.code() == 429) {
+                                        Toast.makeText(
+                                            context,
+                                            R.string.toast_rate_limit,
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
                                 }
                             }
                         }
@@ -300,14 +321,17 @@ fun CatGridItem(
                     val isFav = favoriteIdState.value != null
                     Icon(
                         imageVector = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = if (isFav) stringResource(id = R.string.cd_fav_remove) else stringResource(id = R.string.cd_fav_add),
+                        contentDescription = if (isFav) stringResource(id = R.string.cd_fav_remove) else stringResource(
+                            id = R.string.cd_fav_add
+                        ),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
             Text(
-                text = cat.breeds.firstOrNull()?.name ?: stringResource(id = R.string.unknown_breed),
+                text = cat.breeds.firstOrNull()?.name
+                    ?: stringResource(id = R.string.unknown_breed),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier

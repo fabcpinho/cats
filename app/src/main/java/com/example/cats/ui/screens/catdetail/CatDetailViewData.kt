@@ -39,16 +39,41 @@ class CatDetailViewDataImpl : CatDetailViewData {
     override val isFavorite = MutableStateFlow(false)
     override val showRateLimitMessage = MutableStateFlow(false)
 
-    override fun presentImageUrl(value: String) { imageUrl.value = value }
-    override fun presentBreedName(value: String) { breedName.value = value }
-    override fun presentBreedDescription(value: String) { breedDescription.value = value }
-    override fun presentTemperament(value: String) { temperament.value = value }
-    override fun presentOrigin(value: String) { origin.value = value }
-    override fun presentLifeSpan(value: String) { lifeSpan.value = value }
-    override fun presentWeight(value: String) { weight.value = value }
+    override fun presentImageUrl(value: String) {
+        imageUrl.value = value
+    }
 
-    override fun presentIsFavorite(value: Boolean) { isFavorite.value = value }
-    override fun presentShowRateLimitMessage(value: Boolean) { showRateLimitMessage.value = value }
+    override fun presentBreedName(value: String) {
+        breedName.value = value
+    }
+
+    override fun presentBreedDescription(value: String) {
+        breedDescription.value = value
+    }
+
+    override fun presentTemperament(value: String) {
+        temperament.value = value
+    }
+
+    override fun presentOrigin(value: String) {
+        origin.value = value
+    }
+
+    override fun presentLifeSpan(value: String) {
+        lifeSpan.value = value
+    }
+
+    override fun presentWeight(value: String) {
+        weight.value = value
+    }
+
+    override fun presentIsFavorite(value: Boolean) {
+        isFavorite.value = value
+    }
+
+    override fun presentShowRateLimitMessage(value: Boolean) {
+        showRateLimitMessage.value = value
+    }
 }
 
 

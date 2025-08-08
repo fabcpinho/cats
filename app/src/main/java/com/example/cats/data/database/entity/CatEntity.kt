@@ -13,6 +13,8 @@ data class CatEntity(
     val width: Int,
     val height: Int,
     val breeds: List<BreedModel> = emptyList(),
+    // I've opted by adding a timestamp field so I can order the cats displayed offline
+    // on the same order that they were fetched online.
     val timestamp: Long = System.currentTimeMillis()
 )
 

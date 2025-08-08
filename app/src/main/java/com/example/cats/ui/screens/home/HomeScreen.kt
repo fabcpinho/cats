@@ -68,8 +68,20 @@ private fun HandleEffects(
 @Composable
 private fun HomeScreenPreview() {
     val cats = listOf(
-        CatModel(id = "1", url = "", width = 100, height = 100, breeds = listOf(BreedModel(id = "b1", name = "Abyssinian"))),
-        CatModel(id = "2", url = "", width = 120, height = 120, breeds = listOf(BreedModel(id = "b2", name = "Bengal")))
+        CatModel(
+            id = "1",
+            url = "",
+            width = 100,
+            height = 100,
+            breeds = listOf(BreedModel(id = "b1", name = "Abyssinian"))
+        ),
+        CatModel(
+            id = "2",
+            url = "",
+            width = 120,
+            height = 120,
+            breeds = listOf(BreedModel(id = "b2", name = "Bengal"))
+        )
     )
     CatsTheme {
         CatGrid(

@@ -3,7 +3,6 @@ package com.example.cats.ui.screens.catdetail
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +36,6 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.cats.R
-// Preview omitted for ViewModel-initialized screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,14 +43,7 @@ fun CatDetailScreen(
     viewModel: CatDetailViewModel,
     navController: NavController
 ) {
-    val showRateLimit = viewModel.viewData.showRateLimitMessage.collectAsStateWithLifecycle().value
     val context = LocalContext.current
-    LaunchedEffect(showRateLimit) {
-        if (showRateLimit) {
-            Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
-            viewModel.viewData.presentShowRateLimitMessage(false)
-        }
-    }
     val state = viewModel.viewData
     val imageUrl = state.imageUrl.collectAsStateWithLifecycle().value
     val breedName = state.breedName.collectAsStateWithLifecycle().value
@@ -61,6 +52,7 @@ fun CatDetailScreen(
     val origin = state.origin.collectAsStateWithLifecycle().value
     val lifeSpan = state.lifeSpan.collectAsStateWithLifecycle().value
     val weight = state.weight.collectAsStateWithLifecycle().value
+    val showRateLimit = state.showRateLimitMessage.collectAsStateWithLifecycle().value
 
     Column {
         Column(
@@ -70,109 +62,28 @@ fun CatDetailScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(imageUrl)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = stringResource(id = R.string.cd_breed_image, breedName),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(300.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop
+            HeaderImage(
+                imageUrl = imageUrl,
+                contentDescription = stringResource(id = R.string.cd_breed_image, breedName)
             )
-
-            if (breedDescription.isNotEmpty()) {
-                DetailCard(
-                    title = stringResource(id = R.string.details_description),
-                    content = breedDescription
-                )
-            }
-
-            if (temperament.isNotEmpty()) {
-                DetailCard(
-                    title = stringResource(id = R.string.details_temperament),
-                    content = temperament
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (origin.isNotEmpty()) {
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = stringResource(id = R.string.details_origin),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = origin,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-
-                if (lifeSpan.isNotEmpty()) {
-                    Card(
-                        modifier = Modifier.weight(1f),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = stringResource(id = R.string.details_life_span),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(id = R.string.years_value, lifeSpan),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (weight.isNotEmpty()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.details_weight),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(id = R.string.weight_value, weight),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            }
+            DetailCard(
+                title = stringResource(id = R.string.details_description),
+                content = breedDescription,
+                visible = breedDescription.isNotEmpty()
+            )
+            DetailCard(
+                title = stringResource(id = R.string.details_temperament),
+                content = temperament,
+                visible = temperament.isNotEmpty()
+            )
+            TwoStatsRow(origin = origin, lifeSpan = lifeSpan)
+            OptionalWeightCard(weight = weight)
+        }
+    }
+    LaunchedEffect(showRateLimit) {
+        if (showRateLimit) {
+            Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
+            viewModel.viewData.presentShowRateLimitMessage(false)
         }
     }
 }
@@ -185,19 +96,21 @@ fun DetailsFavoriteAction(viewModel: CatDetailViewModel) {
     }) {
         Icon(
             imageVector = if (isFav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            contentDescription = if (isFav) stringResource(id = R.string.cd_fav_remove) else stringResource(id = R.string.cd_fav_add),
+            contentDescription = if (isFav) stringResource(id = R.string.cd_fav_remove) else stringResource(
+                id = R.string.cd_fav_add
+            ),
             tint = MaterialTheme.colorScheme.primary
         )
     }
 }
 
-// Use Home preview or dedicated small component previews for cards if needed
-
 @Composable
 private fun DetailCard(
     title: String,
-    content: String
+    content: String,
+    visible: Boolean = true
 ) {
+    if (!visible) return
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -216,6 +129,89 @@ private fun DetailCard(
                 text = content,
                 style = MaterialTheme.typography.bodyMedium,
                 lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeaderImage(imageUrl: String, contentDescription: String) {
+    AsyncImage(
+        model = ImageRequest.Builder(LocalContext.current)
+            .data(imageUrl)
+            .crossfade(true)
+            .build(),
+        contentDescription = contentDescription,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(300.dp)
+            .clip(RoundedCornerShape(12.dp)),
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+private fun TwoStatsRow(origin: String, lifeSpan: String) {
+    if (origin.isEmpty() && lifeSpan.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (origin.isNotEmpty()) {
+            StatCard(label = stringResource(id = R.string.details_origin), value = origin)
+        }
+        if (lifeSpan.isNotEmpty()) {
+            StatCard(
+                label = stringResource(id = R.string.details_life_span),
+                value = stringResource(id = R.string.years_value, lifeSpan)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatCard(label: String, value: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+@Composable
+private fun OptionalWeightCard(weight: String) {
+    if (weight.isEmpty()) return
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(id = R.string.details_weight),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(id = R.string.weight_value, weight),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium
             )
         }
     }

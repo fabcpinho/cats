@@ -5,8 +5,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -38,6 +38,31 @@ private fun NavGraphBuilder.startGraph(
     navController: NavHostController
 ) {
     navigation<Graphs.AppGraph>(startDestination = Screens.CatsList) {
+        fun navigateToDetails(
+            id: String,
+            imageUrl: String,
+            breedName: String,
+            breedDescription: String,
+            temperament: String,
+            origin: String,
+            lifeSpan: String,
+            weight: String,
+            isFavorite: Boolean
+        ) {
+            navController.navigate(
+                Screens.CatDetails(
+                    id = id,
+                    imageUrl = imageUrl,
+                    breedName = breedName,
+                    breedDescription = breedDescription,
+                    temperament = temperament,
+                    origin = origin,
+                    lifeSpan = lifeSpan,
+                    weight = weight,
+                    isFavorite = isFavorite
+                )
+            )
+        }
         composable<Screens.CatsList> {
             AppScaffold(
                 navController = navController,
@@ -47,17 +72,16 @@ private fun NavGraphBuilder.startGraph(
                     HomeScreen(
                         viewModel = koinViewModel<HomeViewModel>(),
                         onNavigateToCatDetails = { id, imageUrl, breedName, breedDescription, temperament, origin, lifeSpan, weight ->
-                            navController.navigate(
-                                Screens.CatDetails(
-                                    id = id,
-                                    imageUrl = imageUrl,
-                                    breedName = breedName,
-                                    breedDescription = breedDescription,
-                                    temperament = temperament,
-                                    origin = origin,
-                                    lifeSpan = lifeSpan,
-                                    weight = weight
-                                )
+                            navigateToDetails(
+                                id = id,
+                                imageUrl = imageUrl,
+                                breedName = breedName,
+                                breedDescription = breedDescription,
+                                temperament = temperament,
+                                origin = origin,
+                                lifeSpan = lifeSpan,
+                                weight = weight,
+                                isFavorite = false
                             )
                         }
                     )
@@ -74,17 +98,16 @@ private fun NavGraphBuilder.startGraph(
                     FavoritesScreen(
                         onCatClicked = { cat ->
                             val breed = cat.breeds.firstOrNull()
-                            navController.navigate(
-                                Screens.CatDetails(
-                                    id = cat.id,
-                                    imageUrl = cat.url,
-                                    breedName = breed?.name ?: "Unknown Breed",
-                                    breedDescription = breed?.description ?: "",
-                                    temperament = breed?.temperament ?: "",
-                                    origin = breed?.origin ?: "",
-                                    lifeSpan = breed?.life_span ?: "",
-                                    weight = breed?.weight?.metric ?: ""
-                                )
+                            navigateToDetails(
+                                id = cat.id,
+                                imageUrl = cat.url,
+                                breedName = breed?.name ?: "Unknown Breed",
+                                breedDescription = breed?.description ?: "",
+                                temperament = breed?.temperament ?: "",
+                                origin = breed?.origin ?: "",
+                                lifeSpan = breed?.life_span ?: "",
+                                weight = breed?.weight?.metric ?: "",
+                                isFavorite = true
                             )
                         }
                     )

@@ -4,11 +4,11 @@ import com.example.cats.data.config.CatsConfig.DEFAULT_LIMIT
 import com.example.cats.data.datasource.local.CatsLocalDataSource
 import com.example.cats.data.datasource.remote.CatsRemoteDataSource
 import com.example.cats.data.datasource.remote.FavoritesRemoteDataSource
-import retrofit2.HttpException
 import com.example.cats.data.model.CatModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import retrofit2.HttpException
 
 class CatsRepository(
     private val localDataSource: CatsLocalDataSource,
@@ -42,7 +42,6 @@ class CatsRepository(
 
             val finalCats = localDataSource.getAllCats().first()
             emit(Result.success(finalCats))
-            
         } catch (e: Exception) {
 
             try {
@@ -69,15 +68,7 @@ class CatsRepository(
         return shouldFetch
     }
 
-    suspend fun getCatById(catId: String): CatModel? {
-        return localDataSource.getCatById(catId)
-    }
-
-    suspend fun getCatsCount(): Int {
-        return localDataSource.getCatsCount()
-    }
-
-    suspend fun addFavorite(imageId: String, subId: String?) : Int {
+    suspend fun addFavorite(imageId: String, subId: String?): Int {
         return try {
             val resp = favoritesRemoteDataSource.addFavorite(imageId, subId)
             localDataSource.upsertFavorite(resp.id, imageId, subId)
@@ -85,7 +76,8 @@ class CatsRepository(
         } catch (e: HttpException) {
             if (e.code() == 400) {
                 val list = favoritesRemoteDataSource.listFavorites(subId)
-                val existing = list.firstOrNull { it.image_id == imageId && (subId == null || it.sub_id == subId) }
+                val existing =
+                    list.firstOrNull { it.image_id == imageId && (subId == null || it.sub_id == subId) }
                 if (existing != null) {
                     localDataSource.upsertFavorite(existing.id, existing.image_id, existing.sub_id)
                     existing.id

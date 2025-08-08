@@ -10,13 +10,13 @@
     <string name="cd_back">Back</string>
 
     <!-- Search -->
-    <string name="search_hint_breed">Search by breed name...</string>
+    <string name="search_hint_breed">Search by breed name…</string>
     <string name="search_cd_search">Search</string>
     <string name="search_cd_clear">Clear</string>
 
     <!-- Loading / Pagination -->
-    <string name="loading_cats">Loading cats...</string>
-    <string name="loading_more_cats">Loading more cats...</string>
+    <string name="loading_cats">Loading cats…</string>
+    <string name="loading_more_cats">Loading more cats…</string>
     <string name="reached_last_item">Reached last item • Fetching new data</string>
     <string name="cats_no_more_items_title">You have seen all the cats!</string>
     <string name="cats_no_more_items_subtitle">No more items to load</string>

@@ -21,22 +21,22 @@ class CatDetailViewModel(
     private val origin: String = checkNotNull(savedStateHandle["origin"])
     private val lifeSpan: String = checkNotNull(savedStateHandle["lifeSpan"])
     private val weight: String = checkNotNull(savedStateHandle["weight"])
+    private val initialIsFavorite: Boolean = savedStateHandle.get<Boolean>("isFavorite") ?: false
 
     val viewData: CatDetailViewData = CatDetailViewDataImpl()
 
     init {
         viewModelScope.launch {
-            runCatching {
-                repository.syncFavorites(SubIdProvider.getSubId())
-                viewData.presentImageUrl(imageUrl)
-                viewData.presentBreedName(breedName)
-                viewData.presentBreedDescription(breedDescription)
-                viewData.presentTemperament(temperament)
-                viewData.presentOrigin(origin)
-                viewData.presentLifeSpan(lifeSpan)
-                viewData.presentWeight(weight)
-                viewData.presentIsFavorite(repository.getFavoriteIdForImage(id) != null)
-            }
+            repository.syncFavorites(SubIdProvider.getSubId())
+            viewData.presentImageUrl(imageUrl)
+            viewData.presentBreedName(breedName)
+            viewData.presentBreedDescription(breedDescription)
+            viewData.presentTemperament(temperament)
+            viewData.presentOrigin(origin)
+            viewData.presentLifeSpan(lifeSpan)
+            viewData.presentWeight(weight)
+            viewData.presentIsFavorite(initialIsFavorite)
+            viewData.presentIsFavorite(repository.getFavoriteIdForImage(id) != null)
         }
     }
 

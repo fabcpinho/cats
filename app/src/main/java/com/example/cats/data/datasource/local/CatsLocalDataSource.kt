@@ -1,4 +1,5 @@
 package com.example.cats.data.datasource.local
+
 import com.example.cats.data.database.dao.CatDao
 import com.example.cats.data.database.dao.FavoriteDao
 import com.example.cats.data.database.entity.FavoriteEntity

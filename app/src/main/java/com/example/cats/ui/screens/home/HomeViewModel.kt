@@ -39,26 +39,26 @@ class HomeViewModel(
 
         try {
             getCatsUseCase(page = currentPage, forceRefresh = false).catch { e ->
-                    emit(Result.failure(e))
-                }.collect { result ->
-                    result.fold(onSuccess = { cats ->
-                        if (cats.isNotEmpty()) {
-                            val calculatedPage = (cats.size - 1) / DEFAULT_LIMIT
-                            if (calculatedPage > currentPage) {
-                                currentPage = calculatedPage
-                            }
-                            lastSuccessfulCatCount = cats.size
+                emit(Result.failure(e))
+            }.collect { result ->
+                result.fold(onSuccess = { cats ->
+                    if (cats.isNotEmpty()) {
+                        val calculatedPage = (cats.size - 1) / DEFAULT_LIMIT
+                        if (calculatedPage > currentPage) {
+                            currentPage = calculatedPage
                         }
+                        lastSuccessfulCatCount = cats.size
+                    }
 
-                        viewData.presentCats(cats)
-                        filteredCats = cats
-                        isLoading = false
-                        viewData.presentShowLoading(false)
-                    }, onFailure = { _ ->
-                        isLoading = false
-                        viewData.presentShowLoading(false)
-                    })
-                }
+                    viewData.presentCats(cats)
+                    filteredCats = cats
+                    isLoading = false
+                    viewData.presentShowLoading(false)
+                }, onFailure = { _ ->
+                    isLoading = false
+                    viewData.presentShowLoading(false)
+                })
+            }
         } catch (e: Exception) {
             isLoading = false
             viewData.presentShowLoading(false)
@@ -78,37 +78,37 @@ class HomeViewModel(
             try {
                 currentPage++
                 getCatsUseCase(page = currentPage, forceRefresh = false).catch { e ->
-                        emit(Result.failure(e))
-                    }.collect { result ->
-                        result.fold(onSuccess = { allCats ->
+                    emit(Result.failure(e))
+                }.collect { result ->
+                    result.fold(onSuccess = { allCats ->
 
-                            if (allCats.size <= previousCatCount) {
-                                viewData.presentHasMoreData(false)
-                                currentPage--
-                            } else {
-                                lastSuccessfulCatCount = allCats.size
-
-                                val newCatsLoaded = allCats.size - previousCatCount
-                                if (newCatsLoaded < DEFAULT_LIMIT) {
-
-                                }
-                            }
-
-                            viewData.presentCats(allCats)
-
-                            val currentQuery = viewData.searchQuery.value
-                            if (currentQuery.isNotEmpty()) {
-                                filterCats(currentQuery)
-                            }
-
-                            isLoading = false
-                            viewData.presentIsLoadingMore(false)
-                        }, onFailure = { _ ->
+                        if (allCats.size <= previousCatCount) {
+                            viewData.presentHasMoreData(false)
                             currentPage--
-                            isLoading = false
-                            viewData.presentIsLoadingMore(false)
-                        })
-                    }
+                        } else {
+                            lastSuccessfulCatCount = allCats.size
+
+                            val newCatsLoaded = allCats.size - previousCatCount
+                            if (newCatsLoaded < DEFAULT_LIMIT) {
+
+                            }
+                        }
+
+                        viewData.presentCats(allCats)
+
+                        val currentQuery = viewData.searchQuery.value
+                        if (currentQuery.isNotEmpty()) {
+                            filterCats(currentQuery)
+                        }
+
+                        isLoading = false
+                        viewData.presentIsLoadingMore(false)
+                    }, onFailure = { _ ->
+                        currentPage--
+                        isLoading = false
+                        viewData.presentIsLoadingMore(false)
+                    })
+                }
             } catch (e: Exception) {
                 currentPage--
                 isLoading = false
@@ -139,15 +139,6 @@ class HomeViewModel(
     fun onCatClicked(cat: CatModel) {
         viewModelScope.launch {
             _effect.emit(HomeScreenEffect.ToCatDetails(cat))
-        }
-    }
-
-    fun refreshCats() {
-        viewModelScope.launch {
-            currentPage = 0
-            lastSuccessfulCatCount = 0
-            viewData.presentHasMoreData(true)
-            loadInitialCats()
         }
     }
 }
