@@ -4,6 +4,8 @@ import app.cash.turbine.test
 import com.example.cats.data.model.BreedModel
 import com.example.cats.data.model.CatModel
 import com.example.cats.data.repository.CatsRepository
+import com.example.cats.domain.ObserveFavoriteCatsUseCase
+import com.example.cats.domain.SyncFavoritesUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +47,9 @@ class FavoritesViewModelTest {
         coEvery { repo.syncFavorites(any()) } returns Unit
         coEvery { repo.observeFavoriteCats() } returns flowOf(listOf(cat))
 
-        val vm = FavoritesViewModel(repo)
+        val observe = ObserveFavoriteCatsUseCase(repo)
+        val sync = SyncFavoritesUseCase(repo)
+        val vm = FavoritesViewModel(observe, sync)
 
         testDispatcher.scheduler.advanceUntilIdle()
         assert(vm.viewData.cats.value.size == 1)
@@ -62,7 +66,9 @@ class FavoritesViewModelTest {
         shared.tryEmit(emptyList())
         coEvery { repo.observeFavoriteCats() } returns shared
 
-        val vm = FavoritesViewModel(repo)
+        val observe = ObserveFavoriteCatsUseCase(repo)
+        val sync = SyncFavoritesUseCase(repo)
+        val vm = FavoritesViewModel(observe, sync)
 
         vm.viewData.showRateLimitMessage.test {
             testDispatcher.scheduler.advanceUntilIdle()

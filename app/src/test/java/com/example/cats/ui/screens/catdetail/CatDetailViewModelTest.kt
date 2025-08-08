@@ -1,8 +1,12 @@
 package com.example.cats.ui.screens.catdetail
 
-import app.cash.turbine.test
 import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
 import com.example.cats.data.repository.CatsRepository
+import com.example.cats.domain.AddFavoriteUseCase
+import com.example.cats.domain.GetFavoriteIdForImageUseCase
+import com.example.cats.domain.RemoveFavoriteUseCase
+import com.example.cats.domain.SyncFavoritesUseCase
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +52,11 @@ class CatDetailViewModelTest {
             )
         )
         coEvery { repo.getFavoriteIdForImage("img1") } returns favId
-        return CatDetailViewModel(saved, repo)
+        val sync = SyncFavoritesUseCase(repo)
+        val add = AddFavoriteUseCase(repo)
+        val remove = RemoveFavoriteUseCase(repo)
+        val getFav = GetFavoriteIdForImageUseCase(repo)
+        return CatDetailViewModel(saved, sync, add, remove, getFav)
     }
 
     @Test
