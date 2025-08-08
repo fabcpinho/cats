@@ -43,10 +43,6 @@ class FavoritesViewModel(
         }
     }
 
-    fun onCatClicked(cat: CatModel) {
-        viewModelScope.launch { _effect.emit(FavoritesScreenEffect.ToCatDetails(cat)) }
-    }
-
     private fun calculateAverageLifespanYears(cats: List<CatModel>): Int? {
         val values = cats.mapNotNull { cat ->
             val span = cat.breeds.firstOrNull()?.life_span?.trim() ?: return@mapNotNull null

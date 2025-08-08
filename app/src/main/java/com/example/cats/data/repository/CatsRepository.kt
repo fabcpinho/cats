@@ -42,7 +42,7 @@ class CatsRepository(
 
             val finalCats = localDataSource.getAllCats().first()
             emit(Result.success(finalCats))
-        } catch (e: Exception) {
+        } catch (_: Exception) {
 
             try {
                 val existingData = localDataSource.getAllCats().first()
