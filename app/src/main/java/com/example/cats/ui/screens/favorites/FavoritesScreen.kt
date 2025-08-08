@@ -59,17 +59,32 @@ fun FavoritesScreen(
             }
         }
 
-        CatGrid(
-            cats = favoriteCats.value,
-            isLoading = isLoading.value,
-            isLoadingMore = false,
-            hasMoreData = false,
-            searchQuery = "",
-            showSearchBar = false,
-            onSearchQueryChanged = {},
-            onCatClicked = onCatClicked,
-            onLoadMore = {}
-        )
+        if (favoriteCats.value.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(id = R.string.no_favourites_message),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            CatGrid(
+                cats = favoriteCats.value,
+                isLoading = isLoading.value,
+                isLoadingMore = false,
+                hasMoreData = false,
+                searchQuery = "",
+                showSearchBar = false,
+                onSearchQueryChanged = {},
+                onCatClicked = onCatClicked,
+                onLoadMore = {}
+            )
+        }
     }
 
     LaunchedEffect(showRateLimit.value) {

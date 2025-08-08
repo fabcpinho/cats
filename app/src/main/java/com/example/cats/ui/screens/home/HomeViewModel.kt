@@ -4,15 +4,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cats.data.config.CatsConfig.DEFAULT_LIMIT
 import com.example.cats.data.model.CatModel
+import com.example.cats.data.repository.CatsRepository
 import com.example.cats.domain.GetCatsUseCase
+import com.example.cats.utils.SubIdProvider
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
+import retrofit2.HttpException
 
 class HomeViewModel(
-    private val getCatsUseCase: GetCatsUseCase
+    private val getCatsUseCase: GetCatsUseCase,
+    private val repository: CatsRepository
 ) : KoinComponent, ViewModel() {
 
     var viewData: HomeViewData = HomeViewDataImpl()
@@ -23,10 +28,13 @@ class HomeViewModel(
     private var currentPage = 0
     private var isLoading = false
     private var filteredCats = emptyList<CatModel>()
+    private val allCatsSource: MutableStateFlow<List<CatModel>> = MutableStateFlow(emptyList())
     private var lastSuccessfulCatCount = 0
 
     init {
         viewModelScope.launch {
+            // Sync favorites once on app start so favorite states are available offline
+            runCatching { repository.syncFavorites(SubIdProvider.getSubId()) }
             loadInitialCats()
         }
     }
@@ -50,8 +58,10 @@ class HomeViewModel(
                         lastSuccessfulCatCount = cats.size
                     }
 
-                    viewData.presentCats(cats)
-                    filteredCats = cats
+                    allCatsSource.value = cats
+                    // Present according to current query (empty = all)
+                    filterCats(viewData.searchQuery.value)
+                    filteredCats = viewData.cats.value
                     isLoading = false
                     viewData.presentShowLoading(false)
                 }, onFailure = { _ ->
@@ -66,48 +76,49 @@ class HomeViewModel(
     }
 
     fun loadNextPage() {
-        if (isLoading || !viewData.hasMoreData.value) {
+        if (isLoading || !viewData.hasMoreData.value || viewData.searchQuery.value.isNotBlank()) {
             return
         }
         viewModelScope.launch {
             isLoading = true
             viewData.presentIsLoadingMore(true)
 
-            val previousCatCount = viewData.cats.value.size
+            val previousCatCount = allCatsSource.value.size
 
             try {
                 currentPage++
                 getCatsUseCase(page = currentPage, forceRefresh = false).catch { e ->
                     emit(Result.failure(e))
                 }.collect { result ->
-                    result.fold(onSuccess = { allCats ->
+                    result.fold(
+                        onSuccess = { allCats ->
 
-                        if (allCats.size <= previousCatCount) {
-                            viewData.presentHasMoreData(false)
-                            currentPage--
-                        } else {
-                            lastSuccessfulCatCount = allCats.size
+                            if (allCats.size <= previousCatCount) {
+                                viewData.presentHasMoreData(false)
+                                currentPage--
+                            } else {
+                                lastSuccessfulCatCount = allCats.size
 
-                            val newCatsLoaded = allCats.size - previousCatCount
-                            if (newCatsLoaded < DEFAULT_LIMIT) {
+                                val newCatsLoaded = allCats.size - previousCatCount
+                                if (newCatsLoaded < DEFAULT_LIMIT) {
 
+                                }
                             }
-                        }
 
-                        viewData.presentCats(allCats)
+                            allCatsSource.value = allCats
+                            filterCats(viewData.searchQuery.value)
 
-                        val currentQuery = viewData.searchQuery.value
-                        if (currentQuery.isNotEmpty()) {
-                            filterCats(currentQuery)
-                        }
-
-                        isLoading = false
-                        viewData.presentIsLoadingMore(false)
-                    }, onFailure = { _ ->
-                        currentPage--
-                        isLoading = false
-                        viewData.presentIsLoadingMore(false)
-                    })
+                            isLoading = false
+                            viewData.presentIsLoadingMore(false)
+                        },
+                        onFailure = { err ->
+                            if (err is HttpException && err.code() == 429) {
+                                viewData.presentShowRateLimitMessage(true)
+                            }
+                            currentPage--
+                            isLoading = false
+                            viewData.presentIsLoadingMore(false)
+                        })
                 }
             } catch (e: Exception) {
                 currentPage--
@@ -123,11 +134,11 @@ class HomeViewModel(
     }
 
     private fun filterCats(query: String) {
-        val allCats = viewData.cats.value
-        if (query.isBlank()) {
-            filteredCats = allCats
+        val base = allCatsSource.value
+        filteredCats = if (query.isBlank()) {
+            base
         } else {
-            filteredCats = allCats.filter { cat ->
+            base.filter { cat ->
                 cat.breeds.any { breed ->
                     breed.name.contains(query, ignoreCase = true)
                 }

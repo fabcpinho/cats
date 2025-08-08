@@ -13,18 +13,21 @@ interface CatDao {
     @Query("SELECT * FROM cats ORDER BY timestamp ASC")
     fun getAllCats(): Flow<List<CatEntity>>
 
-    @Query("SELECT * FROM cats WHERE id = :catId")
-    suspend fun getCatById(catId: String): CatEntity?
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCats(cats: List<CatEntity>)
-
-    @Query("SELECT COUNT(*) FROM cats")
-    suspend fun getCatsCount(): Int
 
     @Query("DELETE FROM cats")
     suspend fun deleteAllCats()
 
     @Query("DELETE FROM cats WHERE timestamp < :timestamp")
     suspend fun deleteOldCats(timestamp: Long)
+
+    @Query("UPDATE cats SET isFavorite = :isFavorite WHERE id = :imageId")
+    suspend fun updateFavoriteFlag(imageId: String, isFavorite: Boolean)
+
+    @Query("UPDATE cats SET isFavorite = 0")
+    suspend fun clearFavoriteFlags()
+
+    @Query("UPDATE cats SET isFavorite = 1 WHERE id IN (:imageIds)")
+    suspend fun setFavoriteFlags(imageIds: List<String>)
 }

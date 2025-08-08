@@ -8,8 +8,8 @@ import com.example.cats.data.datasource.remote.FavoritesRemoteDataSource
 import com.example.cats.data.repository.CatsRepository
 import com.example.cats.domain.GetCatsUseCase
 import com.example.cats.ui.screens.catdetail.CatDetailViewModel
-import com.example.cats.ui.screens.home.HomeViewModel
 import com.example.cats.ui.screens.favorites.FavoritesViewModel
+import com.example.cats.ui.screens.home.HomeViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -31,7 +31,7 @@ val appModule = module {
     single { GetCatsUseCase(get()) }
 
 
-    viewModel { HomeViewModel(get()) }
+    viewModel { HomeViewModel(get(), get()) }
     viewModel { CatDetailViewModel(get(), get()) }
     viewModel { FavoritesViewModel(get()) }
 }

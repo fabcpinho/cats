@@ -44,4 +44,5 @@
     <!-- Favorites screen -->
     <string name="avg_lifespan_value">Average lifespan: %1$d years</string>
     <string name="avg_lifespan_na">Average lifespan: N/A</string>
+    <string name="no_favourites_message">No favourites yet. Click on the heart icon on the cats list to start saving your loved ones.</string>
 </resources>

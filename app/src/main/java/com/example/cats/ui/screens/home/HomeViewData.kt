@@ -10,12 +10,14 @@ interface HomeViewData {
     val isLoadingMore: StateFlow<Boolean>
     val hasMoreData: StateFlow<Boolean>
     val searchQuery: StateFlow<String>
+    val showRateLimitMessage: StateFlow<Boolean>
 
     fun presentShowLoading(value: Boolean)
     fun presentCats(value: List<CatModel>)
     fun presentIsLoadingMore(value: Boolean)
     fun presentHasMoreData(value: Boolean)
     fun presentSearchQuery(value: String)
+    fun presentShowRateLimitMessage(value: Boolean)
 }
 
 class HomeViewDataImpl : HomeViewData {
@@ -24,6 +26,7 @@ class HomeViewDataImpl : HomeViewData {
     override val isLoadingMore = MutableStateFlow(false)
     override val hasMoreData = MutableStateFlow(true)
     override val searchQuery = MutableStateFlow("")
+    override val showRateLimitMessage = MutableStateFlow(false)
 
     override fun presentShowLoading(value: Boolean) {
         showLoading.value = value
@@ -43,5 +46,9 @@ class HomeViewDataImpl : HomeViewData {
 
     override fun presentSearchQuery(value: String) {
         searchQuery.value = value
+    }
+
+    override fun presentShowRateLimitMessage(value: Boolean) {
+        showRateLimitMessage.value = value
     }
 }

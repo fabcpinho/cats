@@ -19,10 +19,6 @@ class CatsLocalDataSource(
         }
     }
 
-    suspend fun getCatById(catId: String): CatModel? {
-        return catDao.getCatById(catId)?.toModel()
-    }
-
     suspend fun cacheCats(cats: List<CatModel>) {
         val entities = cats.map { cat -> cat.toEntity() }
         catDao.insertCats(entities)
@@ -32,16 +28,10 @@ class CatsLocalDataSource(
         catDao.deleteAllCats()
     }
 
-    suspend fun getCatsCount(): Int {
-        return catDao.getCatsCount()
-    }
-
     suspend fun upsertFavorite(favoriteId: Int, imageId: String, subId: String?) {
         favoriteDao.upsertFavorite(FavoriteEntity(favoriteId, imageId, subId))
-    }
-
-    suspend fun deleteFavorite(favoriteId: Int) {
-        favoriteDao.deleteFavorite(favoriteId)
+        // Mark the corresponding cat as favorite in local DB
+        catDao.updateFavoriteFlag(imageId, true)
     }
 
     suspend fun getFavoriteIdForImage(imageId: String): Int? {
@@ -50,5 +40,28 @@ class CatsLocalDataSource(
 
     fun observeAllFavoriteImageIds(): Flow<List<String>> {
         return favoriteDao.getAllFavorites().map { list -> list.map { it.imageId } }
+    }
+
+    suspend fun setFavoriteFlag(imageId: String, isFavorite: Boolean) {
+        catDao.updateFavoriteFlag(imageId, isFavorite)
+    }
+
+    suspend fun getFavoriteIdForImageId(favoriteId: Int): String? {
+        return favoriteDao.getImageIdForFavorite(favoriteId)
+    }
+
+    suspend fun applyFavoritesSnapshot(imageIds: List<String>) {
+        catDao.clearFavoriteFlags()
+        if (imageIds.isNotEmpty()) {
+            catDao.setFavoriteFlags(imageIds)
+        }
+    }
+
+    suspend fun removeFavorite(favoriteId: Int) {
+        val imageId = favoriteDao.getImageIdForFavorite(favoriteId)
+        favoriteDao.deleteFavorite(favoriteId)
+        if (imageId != null) {
+            catDao.updateFavoriteFlag(imageId, false)
+        }
     }
 }

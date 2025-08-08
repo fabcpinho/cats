@@ -231,6 +231,10 @@ fun CatGrid(
             }
         }
     }
+
+    LaunchedEffect(searchQuery) {
+        gridState.scrollToItem(0)
+    }
 }
 
 @Composable
@@ -243,15 +247,10 @@ fun CatGridItem(
     val favoriteIdState = remember(cat.id) { mutableStateOf<Int?>(null) }
     val context = LocalContext.current
 
+    // Do not hit network while scrolling. Use local mapping only.
     LaunchedEffect(cat.id) {
         runCatching {
-            val cached = repository.getFavoriteIdForImage(cat.id)
-            if (cached != null) {
-                favoriteIdState.value = cached
-            } else {
-                repository.syncFavorites(subIdProvider.getSubId())
-                favoriteIdState.value = repository.getFavoriteIdForImage(cat.id)
-            }
+            favoriteIdState.value = repository.getFavoriteIdForImage(cat.id)
         }
     }
     Card(
@@ -300,9 +299,19 @@ fun CatGridItem(
                                     }
                                 }
                             } else {
+                                // Resolve real favourite id before attempting remote delete
                                 favoriteIdState.value = null
                                 runCatching {
-                                    repository.removeFavorite(previous)
+                                    var favId = previous
+                                    if (favId <= 0) {
+                                        favId = repository.getFavoriteIdForImage(cat.id)
+                                            ?: run {
+                                                // As a last resort, sync favourites then re-check
+                                                repository.syncFavorites(subIdProvider.getSubId())
+                                                repository.getFavoriteIdForImage(cat.id)
+                                            } ?: throw IllegalStateException("Missing favourite id")
+                                    }
+                                    repository.removeFavorite(favId)
                                 }.onFailure { err ->
                                     // revert
                                     favoriteIdState.value = previous

@@ -9,7 +9,8 @@ data class CatModel(
     val width: Int,
     val height: Int,
     val breeds: List<BreedModel> = emptyList(),
-    val categories: List<CategoryModel> = emptyList()
+    val categories: List<CategoryModel> = emptyList(),
+    val isFavorite: Boolean = false
 )
 
 @Serializable

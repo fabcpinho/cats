@@ -1,11 +1,15 @@
 package com.example.cats.ui.screens.home
 
+import android.widget.Toast
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cats.R
 import com.example.cats.data.model.BreedModel
 import com.example.cats.data.model.CatModel
 import com.example.cats.ui.common.launchEffect
@@ -23,6 +27,8 @@ fun HomeScreen(
     val isLoadingMore by viewModel.viewData.isLoadingMore.collectAsStateWithLifecycle()
     val hasMoreData by viewModel.viewData.hasMoreData.collectAsStateWithLifecycle()
     val searchQuery by viewModel.viewData.searchQuery.collectAsStateWithLifecycle()
+    val showRateLimit by viewModel.viewData.showRateLimitMessage.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     CatGrid(
         cats = cats,
@@ -38,6 +44,13 @@ fun HomeScreen(
     )
 
     HandleEffects(viewModel, onNavigateToCatDetails)
+
+    LaunchedEffect(showRateLimit) {
+        if (showRateLimit) {
+            Toast.makeText(context, R.string.toast_rate_limit, Toast.LENGTH_SHORT).show()
+            viewModel.viewData.presentShowRateLimitMessage(false)
+        }
+    }
 }
 
 @Composable
@@ -45,6 +58,7 @@ private fun HandleEffects(
     viewModel: HomeViewModel,
     onNavigateToCatDetails: (String, String, String, String, String, String, String, String) -> Unit
 ) {
+    val context = LocalContext.current
     viewModel.effect.launchEffect {
         when (it) {
             is HomeScreenEffect.ToCatDetails -> {
@@ -52,7 +66,7 @@ private fun HandleEffects(
                 onNavigateToCatDetails(
                     it.catModel.id,
                     it.catModel.url,
-                    breed?.name ?: "Unknown Breed",
+                    breed?.name ?: context.getString(R.string.unknown_breed_title),
                     breed?.description ?: "",
                     breed?.temperament ?: "",
                     breed?.origin ?: "",

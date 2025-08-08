@@ -20,6 +20,9 @@ interface FavoriteDao {
 
     @Query("SELECT * FROM favorites")
     fun getAllFavorites(): Flow<List<FavoriteEntity>>
+
+    @Query("SELECT imageId FROM favorites WHERE id = :favoriteId LIMIT 1")
+    suspend fun getImageIdForFavorite(favoriteId: Int): String?
 }
 
 

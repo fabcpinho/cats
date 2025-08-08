@@ -69,11 +69,15 @@ class CatsRepository(
     }
 
     suspend fun addFavorite(imageId: String, subId: String?): Int {
+        // Optimistic local mark on cat row
+        localDataSource.setFavoriteFlag(imageId, true)
         return try {
             val resp = favoritesRemoteDataSource.addFavorite(imageId, subId)
+            // Replace temporary favorite with real ID
             localDataSource.upsertFavorite(resp.id, imageId, subId)
             resp.id
         } catch (e: HttpException) {
+            // Revert optimistic mark
             if (e.code() == 400) {
                 val list = favoritesRemoteDataSource.listFavorites(subId)
                 val existing =
@@ -82,17 +86,46 @@ class CatsRepository(
                     localDataSource.upsertFavorite(existing.id, existing.image_id, existing.sub_id)
                     existing.id
                 } else {
+                    localDataSource.setFavoriteFlag(imageId, false)
                     throw e
                 }
             } else {
+                localDataSource.setFavoriteFlag(imageId, false)
                 throw e
             }
         }
     }
 
     suspend fun removeFavorite(favoriteId: Int) {
-        favoritesRemoteDataSource.deleteFavorite(favoriteId)
-        localDataSource.deleteFavorite(favoriteId)
+        // Resolve imageId for optimistic local update
+        val imageId = localDataSource.getFavoriteIdForImageId(favoriteId)
+        if (imageId != null) {
+            localDataSource.setFavoriteFlag(imageId, false)
+        }
+        try {
+            favoritesRemoteDataSource.deleteFavorite(favoriteId)
+            // Remove favorite entry locally afterward (if exists)
+            localDataSource.removeFavorite(favoriteId)
+        } catch (e: HttpException) {
+            // If favourite does not exist remotely (400/404), treat as success and ensure local cleanup
+            if (e.code() == 400 || e.code() == 404) {
+                if (imageId != null) {
+                    localDataSource.setFavoriteFlag(imageId, false)
+                }
+                localDataSource.removeFavorite(favoriteId)
+                return
+            }
+            // Other errors: revert local flag
+            if (imageId != null) {
+                localDataSource.setFavoriteFlag(imageId, true)
+            }
+            throw e
+        } catch (e: Exception) {
+            if (imageId != null) {
+                localDataSource.setFavoriteFlag(imageId, true)
+            }
+            throw e
+        }
     }
 
     suspend fun getFavoriteIdForImage(imageId: String): Int? {
@@ -103,8 +136,15 @@ class CatsRepository(
         try {
             val list = favoritesRemoteDataSource.listFavorites(subId)
             list.forEach { item ->
-                localDataSource.upsertFavorite(item.id, item.image_id, item.sub_id)
+                localDataSource.upsertFavorite(
+                    item.id,
+                    item.image_id,
+                    item.sub_id
+                )
             }
+            // Apply full snapshot to cat rows for offline favorite visibility
+            val ids = list.map { it.image_id }
+            localDataSource.applyFavoritesSnapshot(ids)
         } catch (_: HttpException) {
             // Ignore rate limit; UI should continue without fatal error
         }
