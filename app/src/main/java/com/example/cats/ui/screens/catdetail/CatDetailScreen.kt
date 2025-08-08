@@ -37,6 +37,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.cats.R
+// Preview omitted for ViewModel-initialized screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -189,6 +190,8 @@ fun DetailsFavoriteAction(viewModel: CatDetailViewModel) {
         )
     }
 }
+
+// Use Home preview or dedicated small component previews for cards if needed
 
 @Composable
 private fun DetailCard(

@@ -31,7 +31,12 @@ fun AppScaffold(
     content: @Composable (Modifier) -> Unit
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(title) }, navigationIcon = navigationIcon, actions = { actions() }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = navigationIcon,
+                actions = { actions() })
+        },
         bottomBar = {
             if (!showBottomBar) {
                 return@Scaffold
@@ -42,13 +47,23 @@ fun AppScaffold(
                 NavigationBarItem(
                     selected = currentRoute == Screens.CatsList.toString(),
                     onClick = { navController.navigate(Screens.CatsList) },
-                    icon = { Icon(Icons.Filled.Home, contentDescription = stringResource(id = R.string.nav_all_cd)) },
+                    icon = {
+                        Icon(
+                            Icons.Filled.Home,
+                            contentDescription = stringResource(id = R.string.nav_all_cd)
+                        )
+                    },
                     label = { Text(stringResource(id = R.string.nav_all_label)) }
                 )
                 NavigationBarItem(
                     selected = currentRoute == Screens.Favorites.toString(),
                     onClick = { navController.navigate(Screens.Favorites) },
-                    icon = { Icon(Icons.Filled.Favorite, contentDescription = stringResource(id = R.string.nav_favourites_cd)) },
+                    icon = {
+                        Icon(
+                            Icons.Filled.Favorite,
+                            contentDescription = stringResource(id = R.string.nav_favourites_cd)
+                        )
+                    },
                     label = { Text(stringResource(id = R.string.nav_favourites_label)) }
                 )
             }

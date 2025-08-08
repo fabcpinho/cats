@@ -4,9 +4,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cats.data.model.BreedModel
+import com.example.cats.data.model.CatModel
 import com.example.cats.ui.common.launchEffect
 import com.example.cats.ui.screens.composables.CatGrid
+import com.example.cats.ui.theme.CatsTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,5 +61,28 @@ private fun HandleEffects(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeScreenPreview() {
+    val cats = listOf(
+        CatModel(id = "1", url = "", width = 100, height = 100, breeds = listOf(BreedModel(id = "b1", name = "Abyssinian"))),
+        CatModel(id = "2", url = "", width = 120, height = 120, breeds = listOf(BreedModel(id = "b2", name = "Bengal")))
+    )
+    CatsTheme {
+        CatGrid(
+            cats = cats,
+            isLoading = false,
+            isLoadingMore = false,
+            hasMoreData = true,
+            searchQuery = "",
+            showSearchBar = true,
+            onSearchQueryChanged = {},
+            onCatClicked = {},
+            onLoadMore = {},
+            modifier = Modifier
+        )
     }
 }
