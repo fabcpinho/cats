@@ -195,16 +195,6 @@ fun CatGrid(
         }
     }
 
-    LaunchedEffect(gridState) {
-        snapshotFlow {
-            gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0
-        }.collect { isAtTop ->
-            if (isAtTop) {
-                keyboardController?.hide()
-            }
-        }
-    }
-
     LaunchedEffect(gridState, hasMoreData, searchQuery, isLoading, isLoadingMore) {
         snapshotFlow {
             val layoutInfo = gridState.layoutInfo
@@ -233,7 +223,9 @@ fun CatGrid(
     }
 
     LaunchedEffect(searchQuery) {
-        gridState.scrollToItem(0)
+        if (searchQuery.isBlank()) {
+            gridState.scrollToItem(0)
+        }
     }
 }
 

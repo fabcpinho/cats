@@ -7,14 +7,18 @@ import com.example.cats.data.model.CatModel
 import com.example.cats.data.repository.CatsRepository
 import com.example.cats.domain.GetCatsUseCase
 import com.example.cats.utils.SubIdProvider
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import retrofit2.HttpException
 
+@OptIn(FlowPreview::class)
 class HomeViewModel(
     private val getCatsUseCase: GetCatsUseCase,
     private val repository: CatsRepository
@@ -30,12 +34,22 @@ class HomeViewModel(
     private var filteredCats = emptyList<CatModel>()
     private val allCatsSource: MutableStateFlow<List<CatModel>> = MutableStateFlow(emptyList())
     private var lastSuccessfulCatCount = 0
+    private val breedSearchText: MutableStateFlow<String> = MutableStateFlow("")
 
     init {
         viewModelScope.launch {
             // Sync favorites once on app start so favorite states are available offline
             runCatching { repository.syncFavorites(SubIdProvider.getSubId()) }
             loadInitialCats()
+        }
+
+        viewModelScope.launch {
+            breedSearchText
+                .debounce(250)
+                .distinctUntilChanged()
+                .collect { q ->
+                    filterCats(q)
+                }
         }
     }
 
@@ -98,11 +112,6 @@ class HomeViewModel(
                                 currentPage--
                             } else {
                                 lastSuccessfulCatCount = allCats.size
-
-                                val newCatsLoaded = allCats.size - previousCatCount
-                                if (newCatsLoaded < DEFAULT_LIMIT) {
-
-                                }
                             }
 
                             allCatsSource.value = allCats
@@ -129,8 +138,10 @@ class HomeViewModel(
     }
 
     fun onSearchQueryChanged(query: String) {
+        // Update UI text immediately for a responsive TextField
         viewData.presentSearchQuery(query)
-        filterCats(query)
+        // Debounce the actual filtering work
+        breedSearchText.value = query
     }
 
     private fun filterCats(query: String) {
