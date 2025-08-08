@@ -48,7 +48,7 @@ class CatsRepository(
                 val existingData = localDataSource.getAllCats().first()
                 emit(Result.success(existingData))
             } catch (cacheError: Exception) {
-                emit(Result.failure(e))
+                emit(Result.failure(cacheError))
             }
         }
     }
@@ -69,8 +69,6 @@ class CatsRepository(
     }
 
     suspend fun addFavorite(imageId: String, subId: String?): Int {
-        // Optimistic local mark on cat row
-        localDataSource.setFavoriteFlag(imageId, true)
         return try {
             val resp = favoritesRemoteDataSource.addFavorite(imageId, subId)
             // Replace temporary favorite with real ID
@@ -86,22 +84,15 @@ class CatsRepository(
                     localDataSource.upsertFavorite(existing.id, existing.image_id, existing.sub_id)
                     existing.id
                 } else {
-                    localDataSource.setFavoriteFlag(imageId, false)
                     throw e
                 }
             } else {
-                localDataSource.setFavoriteFlag(imageId, false)
                 throw e
             }
         }
     }
 
     suspend fun removeFavorite(favoriteId: Int) {
-        // Resolve imageId for optimistic local update
-        val imageId = localDataSource.getFavoriteIdForImageId(favoriteId)
-        if (imageId != null) {
-            localDataSource.setFavoriteFlag(imageId, false)
-        }
         try {
             favoritesRemoteDataSource.deleteFavorite(favoriteId)
             // Remove favorite entry locally afterward (if exists)
@@ -109,20 +100,8 @@ class CatsRepository(
         } catch (e: HttpException) {
             // If favourite does not exist remotely (400/404), treat as success and ensure local cleanup
             if (e.code() == 400 || e.code() == 404) {
-                if (imageId != null) {
-                    localDataSource.setFavoriteFlag(imageId, false)
-                }
                 localDataSource.removeFavorite(favoriteId)
                 return
-            }
-            // Other errors: revert local flag
-            if (imageId != null) {
-                localDataSource.setFavoriteFlag(imageId, true)
-            }
-            throw e
-        } catch (e: Exception) {
-            if (imageId != null) {
-                localDataSource.setFavoriteFlag(imageId, true)
             }
             throw e
         }

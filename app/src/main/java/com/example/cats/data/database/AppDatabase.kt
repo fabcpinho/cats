@@ -13,7 +13,7 @@ import com.example.cats.data.database.entity.FavoriteEntity
 
 @Database(
     entities = [CatEntity::class, FavoriteEntity::class],
-    version = 6,
+    version = 1,
     exportSchema = false
 )
 @TypeConverters(BreedConverters::class)

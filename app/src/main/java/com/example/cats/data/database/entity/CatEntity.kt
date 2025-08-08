@@ -13,7 +13,6 @@ data class CatEntity(
     val width: Int,
     val height: Int,
     val breeds: List<BreedModel> = emptyList(),
-    val isFavorite: Boolean = false,
     val timestamp: Long = System.currentTimeMillis()
 )
 
@@ -23,8 +22,7 @@ fun CatModel.toEntity(): CatEntity {
         url = url,
         width = width,
         height = height,
-        breeds = breeds,
-        isFavorite = isFavorite
+        breeds = breeds
     )
 }
 
@@ -34,7 +32,6 @@ fun CatEntity.toModel(): CatModel {
         url = url,
         width = width,
         height = height,
-        breeds = breeds,
-        isFavorite = isFavorite
+        breeds = breeds
     )
 }
