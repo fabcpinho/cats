@@ -19,7 +19,4 @@ interface CatDao {
 
     @Query("DELETE FROM cats")
     suspend fun deleteAllCats()
-
-    @Query("DELETE FROM cats WHERE timestamp < :timestamp")
-    suspend fun deleteOldCats(timestamp: Long)
 }

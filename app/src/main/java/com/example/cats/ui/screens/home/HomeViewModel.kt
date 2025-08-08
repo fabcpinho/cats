@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cats.data.config.CatsConfig.DEFAULT_LIMIT
 import com.example.cats.data.model.CatModel
-import com.example.cats.data.repository.CatsRepository
 import com.example.cats.domain.GetCatsUseCase
+import com.example.cats.domain.SyncFavoritesUseCase
 import com.example.cats.utils.SubIdProvider
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,8 +20,8 @@ import retrofit2.HttpException
 
 @OptIn(FlowPreview::class)
 class HomeViewModel(
-    private val getCatsUseCase: GetCatsUseCase,
-    private val repository: CatsRepository
+    private val getCats: GetCatsUseCase,
+    private val syncFavorites: SyncFavoritesUseCase
 ) : KoinComponent, ViewModel() {
 
     var viewData: HomeViewData = HomeViewDataImpl()
@@ -39,7 +39,7 @@ class HomeViewModel(
     init {
         viewModelScope.launch {
             // Sync favorites once on app start so favorite states are available offline
-            runCatching { repository.syncFavorites(SubIdProvider.getSubId()) }
+            runCatching { syncFavorites(SubIdProvider.getSubId()) }
             loadInitialCats()
         }
 
@@ -60,7 +60,7 @@ class HomeViewModel(
         viewData.presentShowLoading(true)
 
         try {
-            getCatsUseCase(page = currentPage, forceRefresh = false).catch { e ->
+            getCats(page = currentPage, forceRefresh = false).catch { e ->
                 emit(Result.failure(e))
             }.collect { result ->
                 result.fold(onSuccess = { cats ->
@@ -83,7 +83,7 @@ class HomeViewModel(
                     viewData.presentShowLoading(false)
                 })
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             isLoading = false
             viewData.presentShowLoading(false)
         }
@@ -101,7 +101,7 @@ class HomeViewModel(
 
             try {
                 currentPage++
-                getCatsUseCase(page = currentPage, forceRefresh = false).catch { e ->
+                getCats(page = currentPage, forceRefresh = false).catch { e ->
                     emit(Result.failure(e))
                 }.collect { result ->
                     result.fold(
@@ -129,7 +129,7 @@ class HomeViewModel(
                             viewData.presentIsLoadingMore(false)
                         })
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 currentPage--
                 isLoading = false
                 viewData.presentIsLoadingMore(false)

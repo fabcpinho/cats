@@ -3,7 +3,8 @@ package com.example.cats.ui.screens.favorites
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cats.data.model.CatModel
-import com.example.cats.data.repository.CatsRepository
+import com.example.cats.domain.ObserveFavoriteCatsUseCase
+import com.example.cats.domain.SyncFavoritesUseCase
 import com.example.cats.utils.SubIdProvider
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -12,7 +13,8 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
 class FavoritesViewModel(
-    private val repository: CatsRepository
+    private val observeFavoriteCats: ObserveFavoriteCatsUseCase,
+    private val syncFavorites: SyncFavoritesUseCase
 ) : ViewModel() {
 
     val viewData: FavoritesViewData = FavoritesViewDataImpl()
@@ -23,26 +25,22 @@ class FavoritesViewModel(
     init {
         viewModelScope.launch {
             viewData.presentShowLoading(true)
-            syncFavorites()
+            runCatching { syncFavorites(SubIdProvider.getSubId()) }
+                .onFailure { err ->
+                    if (err is HttpException && err.code() == 429) {
+                        viewData.presentShowRateLimitMessage(true)
+                    }
+                }
             observeFavorites()
             viewData.presentShowLoading(false)
         }
     }
 
     private suspend fun observeFavorites() {
-        repository.observeFavoriteCats().collectLatest { list ->
+        observeFavoriteCats().collectLatest { list ->
             viewData.presentCats(list)
             viewData.presentAvgLifespan(calculateAverageLifespanYears(list))
         }
-    }
-
-    private suspend fun syncFavorites() {
-        runCatching { repository.syncFavorites(SubIdProvider.getSubId()) }
-            .onFailure { err ->
-                if (err is HttpException && err.code() == 429) {
-                    viewData.presentShowRateLimitMessage(true)
-                }
-            }
     }
 
     fun onCatClicked(cat: CatModel) {

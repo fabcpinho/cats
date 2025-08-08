@@ -53,6 +53,7 @@ import coil.compose.AsyncImage
 import com.example.cats.R
 import com.example.cats.data.model.CatModel
 import com.example.cats.data.repository.CatsRepository
+import com.example.cats.ui.theme.LocalSpacing
 import com.example.cats.utils.SubIdProvider
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -101,7 +102,10 @@ fun CatGrid(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(
+                        horizontal = LocalSpacing.current.md,
+                        vertical = LocalSpacing.current.xs
+                    ),
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
                 singleLine = true
@@ -128,7 +132,7 @@ fun CatGrid(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 state = gridState,
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(LocalSpacing.current.md),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize()
@@ -143,7 +147,7 @@ fun CatGrid(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(LocalSpacing.current.md),
                             contentAlignment = Alignment.Center
                         ) {
                             when {

@@ -3,7 +3,10 @@ package com.example.cats.ui.screens.catdetail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cats.data.repository.CatsRepository
+import com.example.cats.domain.AddFavoriteUseCase
+import com.example.cats.domain.GetFavoriteIdForImageUseCase
+import com.example.cats.domain.RemoveFavoriteUseCase
+import com.example.cats.domain.SyncFavoritesUseCase
 import com.example.cats.utils.SubIdProvider
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -11,7 +14,10 @@ import retrofit2.HttpException
 
 class CatDetailViewModel(
     savedStateHandle: SavedStateHandle,
-    private val repository: CatsRepository
+    private val syncFavorites: SyncFavoritesUseCase,
+    private val addFavorite: AddFavoriteUseCase,
+    private val removeFavorite: RemoveFavoriteUseCase,
+    private val getFavoriteIdForImage: GetFavoriteIdForImageUseCase
 ) : KoinComponent, ViewModel() {
     private val id: String = checkNotNull(savedStateHandle["id"])
     private val imageUrl: String = checkNotNull(savedStateHandle["imageUrl"])
@@ -27,7 +33,7 @@ class CatDetailViewModel(
 
     init {
         viewModelScope.launch {
-            repository.syncFavorites(SubIdProvider.getSubId())
+            syncFavorites(SubIdProvider.getSubId())
             viewData.presentImageUrl(imageUrl)
             viewData.presentBreedName(breedName)
             viewData.presentBreedDescription(breedDescription)
@@ -36,7 +42,7 @@ class CatDetailViewModel(
             viewData.presentLifeSpan(lifeSpan)
             viewData.presentWeight(weight)
             viewData.presentIsFavorite(initialIsFavorite)
-            viewData.presentIsFavorite(repository.getFavoriteIdForImage(id) != null)
+            viewData.presentIsFavorite(getFavoriteIdForImage(id) != null)
         }
     }
 
@@ -45,11 +51,11 @@ class CatDetailViewModel(
             runCatching {
                 val subId = SubIdProvider.getSubId()
                 if (!viewData.isFavorite.value) {
-                    repository.addFavorite(id, subId)
+                    addFavorite(id, subId)
                     viewData.presentIsFavorite(true)
                 } else {
-                    repository.getFavoriteIdForImage(id)?.let { fid ->
-                        repository.removeFavorite(fid)
+                    getFavoriteIdForImage(id)?.let { fid ->
+                        removeFavorite(fid)
                         viewData.presentIsFavorite(false)
                     }
                 }

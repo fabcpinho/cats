@@ -47,16 +47,8 @@ class CatsLocalDataSource(
         return favoriteDao.getAllFavorites().map { list -> list.map { it.imageId } }
     }
 
-    suspend fun getFavoriteIdForImageId(favoriteId: Int): String? {
-        return favoriteDao.getImageIdForFavorite(favoriteId)
-    }
-
-    // View handles favorite mapping; no-op snapshot
-    suspend fun applyFavoritesSnapshot(imageIds: List<String>) {}
-
     suspend fun removeFavorite(favoriteId: Int) {
         favoriteDao.getImageIdForFavorite(favoriteId)
         favoriteDao.deleteFavorite(favoriteId)
-        // No direct flag update needed; view will reflect removal
     }
 }

@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.cats.R
 import com.example.cats.data.model.CatModel
 import com.example.cats.ui.screens.composables.CatGrid
+import com.example.cats.ui.theme.LocalSpacing
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -39,13 +40,13 @@ fun FavoritesScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(LocalSpacing.current.md),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(LocalSpacing.current.md),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -63,7 +64,7 @@ fun FavoritesScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp),
+                    .padding(LocalSpacing.current.lg),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

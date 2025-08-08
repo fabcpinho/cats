@@ -121,9 +121,6 @@ class CatsRepository(
                     item.sub_id
                 )
             }
-            // Apply full snapshot to cat rows for offline favorite visibility
-            val ids = list.map { it.image_id }
-            localDataSource.applyFavoritesSnapshot(ids)
         } catch (_: HttpException) {
             // Ignore rate limit; UI should continue without fatal error
         }
